@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSG - Painel Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header-admin">
+            <h1>⚽ Raxa 20 Anos</h1>
+            <div class="user-info">
+                <span id="adminNome">Administrador</span>
+                <button id="btnSair" class="btn-sair">Sair</button>
+            </div>
+        </header>
+
+        <nav class="menu-admin">
+            <button class="tab-btn active" data-tab="lista">📋 Lista de Inscritos</button>
+            <button class="tab-btn" data-tab="sorteio">🎲 Sorteio</button>
+            <button class="tab-btn" data-tab="pagamentos">💰 Pagamentos</button>
+            <button class="tab-btn" data-tab="ranking">🏆 Ranking</button>
+            <button class="tab-btn" data-tab="conquistas">🎖️ Prêmios</button>
+            <button class="tab-btn" data-tab="gestao">⚙️ Gestão</button>
+            <button class="tab-btn" data-tab="config">⚡ Config</button>
+        </nav>
+
+        <section id="tab-lista" class="tab-content active">
+            <h2>📋 Lista de Inscritos na Rodada</h2>
+            <p id="infoRodada" style="color:var(--texto);margin-bottom:15px;">Nenhuma rodada aberta.</p>
+            <div class="controles">
+                <button id="btnAbrirLista" class="btn-verde">🟢 Abrir Rodada</button>
+                <button id="btnFecharLista" class="btn-vermelho">🔴 Fechar (Zera Tudo)</button>
+                <span id="statusLista" class="status">Rodada Fechada</span>
+            </div>
+            <table id="tabelaInscritos">
+                <thead><tr><th>Nome</th><th>Posição</th><th>Pagamento</th><th>Confirmar</th><th>Ações</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <section id="tab-sorteio" class="tab-content">
+    <h2>🎲 Sorteio de Equipes</h2>
+    <p style="color:var(--texto);margin-bottom:15px;">Sorteia apenas atletas com <strong>pagamento confirmado</strong>.</p>
+    <div id="infoSorteio" style="margin-bottom:15px;"></div>
+    <div class="controles">
+        <label>Número de equipes:</label>
+        <input type="number" id="numEquipes" min="2" max="10" value="2">
+        <button id="btnSortear" class="btn-azul">🎲 Sortear</button>
+    </div>
+    <div id="resultadoSorteio"></div>
+    <div id="areaIniciarJogo" style="display:none; margin-top:30px; text-align:center;">
+        <button onclick="window.location.href='partida.html'" class="btn-verde" style="font-size:1.5em; padding:20px 40px;">
+            🎮 INICIAR PARTIDA AO VIVO
+        </button>
+        <p style="color:#888; margin-top:10px;">Abre o placar, cronômetro e registro de gols em tempo real.</p>
+    </div>
+</section>
+
+        <section id="tab-pagamentos" class="tab-content">
+            <h2>💰 Histórico de Pagamentos</h2>
+            <div id="listaPagamentos"></div>
+        </section>
+
+        <section id="tab-ranking" class="tab-content">
+            <h2>🏆 Ranking Geral</h2>
+            <div id="listaRanking"></div>
+        </section>
+
+        <section id="tab-conquistas" class="tab-content">
+            <h2>🎖️ Concessão de Prêmios</h2>
+            <form id="formConquista">
+                <label style="font-weight:bold;display:block;margin-bottom:8px;">Atleta:</label>
+                <select id="conqAtleta" required style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);"><option value="">Selecione</option></select>
+                <label style="font-weight:bold;display:block;margin-bottom:8px;">Tipo de Prêmio:</label>
+                <select id="tipoPremio" required style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);"><option value="">Selecione</option></select>
+                <label style="font-weight:bold;display:block;margin-bottom:8px;">Título personalizado:</label>
+                <input type="text" id="tituloPersonalizado" placeholder="Ex: Rei das Assistências" style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);">
+                <label style="font-weight:bold;display:block;margin-bottom:8px;">Descrição:</label>
+                <input type="text" id="conqDescricao" placeholder="Ex: 5 assistências na rodada" style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);">
+                <label style="font-weight:bold;display:block;margin-bottom:8px;">Rodada:</label>
+                <input type="text" id="conqRodada" placeholder="Ex: Rodada 15" style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);">
+                <button type="submit">🏆 Conceder</button>
+            </form>
+            <div id="listaConquistas" style="margin-top:20px;"></div>
+        </section>
+
+        <section id="tab-gestao" class="tab-content">
+            <h2>⚙️ Gestão de Atletas</h2>
+            <div style="margin-bottom:20px;">
+                <label style="font-weight:bold;color:var(--texto);">Atleta:</label>
+                <select id="selectAtletaGestao" style="width:100%;padding:12px;margin-top:8px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);font-size:1em;"><option value="">Selecione</option></select>
+            </div>
+            <div id="painelGestao" style="display:none;">
+                <div class="nivel-container" style="margin-bottom:20px;">
+                    <h3 style="color:var(--destaque);margin-bottom:10px;">⭐ Nível</h3>
+                    <div class="nivel-admin">
+                        <label>Nível:</label>
+                        <input type="range" id="sliderNivelGestao" min="0" max="10" value="0" style="flex:1;">
+                        <span id="valorNivelGestao" class="nivel-valor">0⭐</span>
+                    </div>
+                    <button id="btnSalvarNivel" class="btn-azul" style="margin-top:10px;">💾 Salvar</button>
+                </div>
+                <div style="background:var(--fundo-secundario);padding:20px;border-radius:12px;margin-bottom:20px;">
+                    <h3 style="color:var(--destaque);margin-bottom:15px;">📝 Registrar Evento</h3>
+                    <select id="tipoEvento" style="width:100%;padding:10px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);">
+                        <option value="GOL">⚽ Gol</option>
+                        <option value="ASSISTENCIA">🎯 Assistência</option>
+                        <option value="FALTA">⚠️ Falta</option>
+                        <option value="SUSPENSAO">🟥 Suspensão</option>
+                        <option value="OBSERVACAO">📝 Observação</option>
+                        <option value="ELOGIO">👏 Elogio</option>
+                    </select>
+                    <label style="font-weight:bold;display:block;margin-bottom:8px;">Quantidade:</label>
+                    <input type="number" id="quantidadeEvento" min="1" max="20" value="1" style="width:100%;padding:10px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);">
+                    <input type="text" id="descricaoEvento" placeholder="Descrição" style="width:100%;padding:10px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);">
+                    <input type="text" id="rodadaEvento" placeholder="Rodada" style="width:100%;padding:10px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);">
+                    <button id="btnRegistrarEvento" class="btn-verde">✅ Registrar</button>
+                </div>
+                <div style="background:var(--fundo-secundario);padding:20px;border-radius:12px;">
+                    <h3 style="color:var(--destaque);margin-bottom:15px;">📋 Histórico</h3>
+                    <div id="historicoAtleta"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-config" class="tab-content">
+            <h2>⚡ Configurações</h2>
+            <p style="color:var(--texto);margin-bottom:20px;">Configure sua chave PIX para os atletas pagarem a rodada.</p>
+            <div style="background:var(--fundo-secundario);padding:20px;border-radius:12px;">
+                <label style="font-weight:bold;display:block;margin-bottom:8px;">Chave PIX (e-mail, CPF, telefone ou aleatória):</label>
+                <input type="text" id="configChavePix" placeholder="Seu PIX aqui" style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--primaria-escura);">
+                <label style="font-weight:bold;display:block;margin-bottom:8px;">Valor da rodada (R$):</label>
+                <input type="number" id="configValorPix" value="20" min="1" style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--primaria-escura);">
+                <button id="btnSalvarConfig" class="btn-verde">💾 Salvar Configuração</button>
+            </div>
+        </section>
+
+        <footer><p>🏆 Celebrando 20 anos de história</p></footer>
+    </div>
+    <!-- Modal Abrir Rodada -->
+<div id="modalAbrirRodada" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; justify-content:center; align-items:center;">
+    <div style="background:var(--card-bg); padding:30px; border-radius:15px; max-width:450px; width:90%; border:2px solid var(--destaque);">
+        <h3 style="color:var(--destaque); margin-bottom:20px;">📅 Abrir Nova Rodada</h3>
+        
+        <label style="font-weight:bold; display:block; margin-bottom:8px;">Data da rodada:</label>
+        <input type="date" id="inputDataRodada" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:2px solid var(--input-border); background:var(--input-bg); font-size:1em;">
+        
+        <label style="font-weight:bold; display:block; margin-bottom:8px;">Valor (R$):</label>
+        <input type="number" id="inputValorRodada" min="1" value="20" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:2px solid var(--input-border); background:var(--input-bg); font-size:1em;">
+        
+        <label style="font-weight:bold; display:block; margin-bottom:8px;">Condição de vitória:</label>
+        <select id="inputTipoFim" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:2px solid var(--input-border); background:var(--input-bg); font-size:1em;">
+            <option value="tempo">⏱️ Só por tempo (maior placar no fim)</option>
+            <option value="gols">⚽ Primeiro a X gols (com tempo máximo)</option>
+        </select>
+        
+        <label style="font-weight:bold; display:block; margin-bottom:8px;">Tempo máximo da partida (minutos):</label>
+        <input type="number" id="inputTempoMax" min="1" max="120" value="10" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:2px solid var(--input-border); background:var(--input-bg); font-size:1em;">
+        <small style="color:#888; display:block; margin-bottom:15px;">⏱️ A partida acaba quando o tempo acabar, independente dos gols.</small>
+        
+        <div id="campoGolsVencer" style="display:none;">
+            <label style="font-weight:bold; display:block; margin-bottom:8px;">Gols para vencer (opcional):</label>
+            <input type="number" id="inputGolsVencer" min="1" max="50" value="5" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:2px solid var(--input-border); background:var(--input-bg); font-size:1em;">
+            <small style="color:#888; display:block; margin-bottom:15px;">⚽ Se um time atingir esse número antes do tempo, vence na hora. Se deixar vazio, só o tempo decide.</small>
+        </div>
+        
+        <div style="display:flex; gap:10px;">
+            <button id="btnConfirmarAbrir" class="btn-verde" style="flex:1;">✅ Abrir Rodada</button>
+            <button onclick="document.getElementById('modalAbrirRodada').style.display='none'" class="btn-vermelho" style="flex:1;">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+    <script src="js/tema.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/sorteio.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

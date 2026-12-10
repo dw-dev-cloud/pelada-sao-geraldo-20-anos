@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSG - Partida Ao Vivo</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { background: #000; color: #fff; font-family: 'Arial Black', sans-serif; overflow-x: hidden; }
+        .btn-sair-jogo { position: absolute; top: 15px; right: 15px; background: #333; color: #fff; border: 1px solid #fff; padding: 8px 16px; border-radius: 5px; cursor: pointer; text-decoration: none; font-family: sans-serif; font-size: 0.9em; z-index: 100; }
+        .regra-box { text-align: center; padding: 10px; background: rgba(255,215,0,0.1); border: 1px solid var(--destaque); border-radius: 8px; margin: 15px auto; max-width: 600px; display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .regra-box strong { color: var(--destaque); }
+        .btn-editar-regra { background: #555; color: #fff; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; font-size: 0.9em; }
+        .info-fila { text-align: center; color: #aaa; font-family: sans-serif; font-size: 0.95em; margin-bottom: 10px; }
+        .placar-container { display: flex; justify-content: center; align-items: center; min-height: 60vh; flex-direction: column; padding: 20px; }
+        .cronometro { font-size: 5em; color: #fff; background: #1a1a1a; padding: 15px 50px; border-radius: 15px; border: 3px solid #444; margin-bottom: 20px; font-family: 'Courier New', monospace; letter-spacing: 8px; text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+        .cronometro.acrescimo { color: #FFD700; border-color: #FFD700; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .placar { display: flex; align-items: center; gap: 30px; background: linear-gradient(180deg, #1a1a1a 0%, #000 100%); padding: 30px 60px; border-radius: 25px; border: 4px solid var(--destaque); box-shadow: 0 0 60px rgba(255,215,0,0.4); margin-bottom: 30px; }
+        .time { text-align: center; min-width: 220px; }
+        .time-nome { font-size: 1.6em; color: var(--destaque); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
+        .time-gols { font-size: 8em; color: #fff; text-shadow: 0 0 30px rgba(255,255,255,0.6); line-height: 1; }
+        .vs { font-size: 4em; color: #666; margin: 0 30px; }
+        .controles-jogo { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; max-width: 900px; }
+        .btn-jogo { padding: 18px 30px; font-size: 1.2em; font-weight: bold; border: 3px solid #fff; border-radius: 12px; cursor: pointer; transition: transform 0.2s; color: #fff; font-family: sans-serif; }
+        .btn-jogo:hover { transform: scale(1.05); }
+        .btn-jogo:active { transform: scale(0.95); }
+        .btn-iniciar { background: #2e7d32; }
+        .btn-pausar { background: #f44336; }
+        .btn-zerar { background: #555; }
+        .btn-gol-a { background: #004170; }
+        .btn-gol-b { background: #DA291C; }
+        .btn-falta { background: #FFD700; color: #000; border-color: #000; }
+        .btn-anular { background: #FF8C00; color: #000; border-color: #000; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-overlay.ativo { display: flex; }
+        .modal-content { background: #fff; color: #000; padding: 30px; border-radius: 15px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
+        .modal-content h3 { margin-bottom: 20px; color: var(--primaria); font-size: 1.4em; }
+        .lista-jogadores-modal { display: flex; flex-direction: column; gap: 10px; }
+        .btn-jogador-modal { padding: 15px; background: var(--fundo-secundario); border: 2px solid var(--borda); border-radius: 8px; cursor: pointer; text-align: left; font-size: 1.1em; font-weight: bold; color: #000; transition: all 0.2s; }
+        .btn-jogador-modal:hover { background: var(--destaque); border-color: var(--primaria); }
+        .btn-fechar-modal { margin-top: 20px; width: 100%; padding: 12px; background: #f44336; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 1em; font-weight: bold; }
+        .form-regra label { display: block; margin: 15px 0 8px; font-weight: bold; color: #000; }
+        .form-regra select, .form-regra input { width: 100%; padding: 12px; border: 2px solid #ccc; border-radius: 8px; font-size: 1em; }
+        .btn-salvar-regra { margin-top: 20px; width: 100%; padding: 12px; background: #2e7d32; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 1em; font-weight: bold; }
+        #overlayFim .modal-content { text-align: center; }
+        #overlayFim h2 { font-size: 2em; color: var(--destaque); margin-bottom: 10px; }
+        #overlayFim #textoFim { font-size: 1.3em; margin: 15px 0; color: #333; }
+        .btns-fim { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+        .btn-fim-opcao { padding: 18px; font-size: 1.2em; font-weight: bold; border: 3px solid #ccc; border-radius: 10px; cursor: pointer; background: #fff; color: #000; }
+        .btn-fim-opcao:hover { transform: scale(1.03); }
+        .btn-fim-encerrar { background: #DA291C; color: #fff; border-color: #fff; }
+        .btn-fim-anular { background: #FFD700; color: #000; border-color: #000; }
+        .btn-fim-acrescimo { background: #004170; color: #fff; border-color: #fff; }
+        .btn-fim-penaltis { background: #2e7d32; color: #fff; border-color: #fff; }
+        /* Placar de pênaltis */
+        .placar-penaltis { display: flex; justify-content: center; gap: 40px; margin: 20px 0; }
+        .time-p { text-align: center; }
+        .time-p-nome { font-size: 1.1em; color: var(--destaque); font-weight: bold; }
+        .time-p-gols { font-size: 4em; color: #fff; }
+        .time-p-cobrancas { font-size: 0.9em; color: #888; }
+        .pen-info { font-size: 1.2em; color: var(--destaque); margin: 15px 0; font-weight: bold; }
+        .pen-btns { display: flex; gap: 15px; justify-content: center; margin-top: 15px; }
+        .btn-pen { padding: 15px 30px; font-size: 1.2em; font-weight: bold; border: 3px solid #fff; border-radius: 10px; cursor: pointer; color: #fff; }
+        .btn-pen-gol { background: #2e7d32; }
+        .btn-pen-erro { background: #f44336; }
+        @media (max-width: 768px) {
+            .placar { padding: 20px 30px; gap: 15px; }
+            .time-gols { font-size: 5em; }
+            .time-nome { font-size: 1.1em; }
+            .cronometro { font-size: 3em; padding: 10px 30px; }
+            .btn-jogo { padding: 12px 20px; font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="admin.html" class="btn-sair-jogo">✕ Sair do Jogo</a>
+
+    <div class="regra-box">
+        <strong>📋 Regra:</strong> <span id="textoRegra">Carregando...</span>
+        <button class="btn-editar-regra" onclick="abrirModalRegra()">⚙️ Editar</button>
+    </div>
+    <div class="info-fila" id="infoFila"></div>
+
+    <div class="placar-container" id="areaJogo">
+        <div class="cronometro" id="cronometroDisplay">00:00</div>
+
+        <div class="placar">
+            <div class="time">
+                <div class="time-nome" id="nomeTimeA">Time A</div>
+                <div class="time-gols" id="golsTimeA">0</div>
+            </div>
+            <div class="vs">X</div>
+            <div class="time">
+                <div class="time-nome" id="nomeTimeB">Time B</div>
+                <div class="time-gols" id="golsTimeB">0</div>
+            </div>
+        </div>
+
+        <div class="controles-jogo">
+            <button class="btn-jogo btn-iniciar" id="btnIniciarTimer">▶️ Iniciar</button>
+            <button class="btn-jogo btn-pausar" id="btnPausarTimer">⏸️ Pausar</button>
+            <button class="btn-jogo btn-zerar" id="btnZerarTimer">🔄 Zerar</button>
+            <button class="btn-jogo btn-gol-a" onclick="abrirModalGol('A')">⚽ GOL TIME A</button>
+            <button class="btn-jogo btn-gol-b" onclick="abrirModalGol('B')">⚽ GOL TIME B</button>
+            <button class="btn-jogo btn-falta" onclick="abrirModalFalta()">⏱️ 2 MIN FORA</button>
+            <button class="btn-jogo btn-anular" onclick="anularUltimoGol()">❌ Anular Último Gol</button>
+        </div>
+    </div>
+
+    <!-- OVERLAY DE FIM DE PARTIDA -->
+    <div class="modal-overlay" id="overlayFim">
+        <div class="modal-content">
+            <h2>🏁 FIM DE PARTIDA!</h2>
+            <p id="textoFim"></p>
+            <div class="btns-fim">
+                <button class="btn-fim-opcao btn-fim-encerrar" onclick="encerrarPartida()">🏁 Fim da Partida</button>
+                <button class="btn-fim-opcao btn-fim-anular" onclick="anularUltimoGol()">❌ Gol Anulado</button>
+                <button class="btn-fim-opcao btn-fim-acrescimo" id="btnAcrescimo" onclick="pedirAcrescimos()" style="display:none;">⏱️ Acréscimos</button>
+                <button class="btn-fim-opcao btn-fim-penaltis" id="btnPenaltis" onclick="iniciarPenaltis()" style="display:none;">🎯 Pênaltis</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Seleção de Jogador -->
+    <div class="modal-overlay" id="modalJogador">
+        <div class="modal-content">
+            <h3 id="tituloModalJogador">Selecione o jogador</h3>
+            <div class="lista-jogadores-modal" id="listaJogadoresModal"></div>
+            <button class="btn-fechar-modal" onclick="fecharModalJogador()">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Regras -->
+    <div class="modal-overlay" id="modalRegra">
+        <div class="modal-content">
+            <h3>⚙️ Regras da Partida</h3>
+            <div class="form-regra">
+                <label>Condição de vitória:</label>
+                <select id="regraTipoFim">
+                    <option value="tempo">⏱️ Só por tempo (maior placar no fim)</option>
+                    <option value="gols">⚽ Primeiro a X gols (com tempo máximo)</option>
+                </select>
+                <label>Tempo máximo (minutos):</label>
+                <input type="number" id="regraTempoMax" min="1" max="120" value="10">
+                <div id="campoGolsRegra" style="display:none;">
+                    <label>Gols para vencer:</label>
+                    <input type="number" id="regraGolsVencer" min="1" max="50" value="5">
+                </div>
+                <button class="btn-salvar-regra" onclick="salvarRegra()">💾 Salvar Regra</button>
+                <button class="btn-fechar-modal" onclick="fecharModalRegra()" style="background:#555;margin-top:10px;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pênaltis -->
+    <div class="modal-overlay" id="modalPenaltis" style="background:#000;">
+        <div class="modal-content" style="background:#111;color:#fff;max-width:600px;">
+            <h2 style="color:var(--destaque);text-align:center;margin-bottom:10px;">🎯 DISPUTA DE PÊNALTI</h2>
+            <p id="penFase" style="text-align:center;color:#aaa;font-size:0.95em;">5 cobranças cada</p>
+            <div class="placar-penaltis">
+                <div class="time-p">
+                    <div class="time-p-nome" id="penNomeA">Time A</div>
+                    <div class="time-p-gols" id="penGolsA">0</div>
+                    <div class="time-p-cobrancas" id="penCobA">0 cobranças</div>
+                </div>
+                <div class="time-p">
+                    <div class="time-p-nome" id="penNomeB">Time B</div>
+                    <div class="time-p-gols" id="penGolsB">0</div>
+                    <div class="time-p-cobrancas" id="penCobB">0 cobranças</div>
+                </div>
+            </div>
+            <p class="pen-info" id="penInfo">Vez do Time A</p>
+            <div class="pen-btns">
+                <button class="btn-pen btn-pen-gol" onclick="cobrancaPenalti(true)">✅ GOL</button>
+                <button class="btn-pen btn-pen-erro" onclick="cobrancaPenalti(false)">❌ ERRO</button>
+            </div>
+            <button class="btn-fechar-modal" onclick="fecharPenaltis()" style="background:#555;margin-top:20px;">Encerrar Disputa</button>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/partida.js"></script>
+</body>
+</html>

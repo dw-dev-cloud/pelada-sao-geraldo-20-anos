@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSG - Painel Atleta</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header-atleta">
+            <h1>⚽ Raxa 20 Anos</h1>
+            <div class="user-info">
+                <span id="atletaNome">Atleta</span>
+                <button id="btnSair" class="btn-sair">Sair</button>
+            </div>
+        </header>
+
+        <nav class="menu-atleta">
+            <button class="tab-btn active" data-tab="inscricao">📝 Inscrição + PIX</button>
+            <button class="tab-btn" data-tab="status">📊 Meu Status</button>
+            <button class="tab-btn" data-tab="ranking">🏆 Ranking</button>
+            <button class="tab-btn" data-tab="conquistas">🎖️ Minhas Conquistas</button>
+        </nav>
+
+        <section id="tab-inscricao" class="tab-content active">
+            <h2>📝 Inscrição na Rodada</h2>
+            <div id="statusInscricao" style="margin-bottom:20px;"></div>
+            <button id="btnInscrever" class="btn-azul" disabled>Confirmar Presença</button>
+            <div id="areaPagamento" style="margin-top:25px;"></div>
+        </section>
+
+        <section id="tab-status" class="tab-content">
+            <h2>📊 Meu Status</h2>
+            <div id="meuStatus"></div>
+        </section>
+
+        <section id="tab-ranking" class="tab-content">
+            <h2>🏆 Ranking Geral</h2>
+            <div id="listaRanking"></div>
+        </section>
+
+        <section id="tab-conquistas" class="tab-content">
+            <h2>🎖️ Minhas Conquistas</h2>
+            <div id="minhasConquistas"></div>
+        </section>
+
+        <footer><p>🏆 Celebrando 20 anos de história</p></footer>
+    </div>
+
+    <script src="js/tema.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/atletas.js"></script>
+</body>
+</html>

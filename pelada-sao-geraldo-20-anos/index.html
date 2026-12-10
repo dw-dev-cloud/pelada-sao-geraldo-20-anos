@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSG - Pelada São Geraldo - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button id="btnTema" class="btn-tema">
+                <span class="icone">👕</span> Camisa Escura
+            </button>
+            <div class="logo-psg">PSG</div>
+            <h1>Pelada São Geraldo</h1>
+            <p class="subtitulo">⚽ 20 Anos de História ⚽</p>
+        </header>
+
+        <!-- TELA DE LOGIN -->
+        <div class="login-box">
+            <h2>Entrar</h2>
+            <form id="loginForm">
+                <input type="text" id="loginNome" placeholder="Seu nome" required>
+                <select id="loginPerfil" required>
+                    <option value="">Selecione o perfil</option>
+                    <option value="admin">Administrador</option>
+                    <option value="atleta">Atleta</option>
+                </select>
+                <input type="password" id="loginSenha" placeholder="Senha" required>
+                <button type="submit">Entrar</button>
+            </form>
+            <p class="link">Não tem conta? <a href="#" id="linkCadastro">Cadastre-se</a></p>
+        </div>
+
+        <!-- TELA DE CADASTRO -->
+        <div class="cadastro-box" id="cadastroBox" style="display:none;">
+            <h2>Cadastrar Atleta</h2>
+            <form id="cadastroForm">
+                
+                <!-- 1. NOME -->
+                <input type="text" id="cadNome" placeholder="Nome completo" required>
+                
+                <!-- 2. POSIÇÃO -->
+                <select id="cadPosicao" required>
+                    <option value="">Selecione a posição</option>
+                    <option value="Goleiro">🧤 Goleiro</option>
+                    <option value="Zagueiro">🛡️ Zagueiro</option>
+                    <option value="Lateral Direito">🏃 Lateral Direito</option>
+                    <option value="Lateral Esquerdo">🏃 Lateral Esquerdo</option>
+                    <option value="Volante">⚙️ Volante</option>
+                    <option value="Meia">🎯 Meia</option>
+                    <option value="Meia Atacante">🎨 Meia Atacante</option>
+                    <option value="Ponta Direita">⚡ Ponta Direita</option>
+                    <option value="Ponta Esquerda">⚡ Ponta Esquerda</option>
+                    <option value="Centroavante">🔥 Centroavante</option>
+                    <option value="Atacante">⚽ Atacante</option>
+                </select>
+                
+                <!-- 3. PÉ PREFERIDO -->
+                <label class="label-campo">Pé preferido:</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="pe" value="Destro" required>
+                        <span>🦶 Destro</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="pe" value="Canhoto">
+                        <span>🦶 Canhoto</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="pe" value="Ambidestro">
+                        <span>🦶🦶 Ambidestro</span>
+                    </label>
+                </div>
+                
+                <!-- 4. DATA DE NASCIMENTO -->
+                <label class="label-campo" for="cadNascimento">Data de nascimento:</label>
+                <input type="date" id="cadNascimento" required>
+                <div id="idadeCalculada" class="idade-info" style="display:none;"></div>
+                
+                <!-- 5. FOTO DO ATLETA -->
+                <label class="label-campo">Foto do atleta:</label>
+                <div class="foto-upload">
+                    <span id="fotoPreview" class="foto-preview">📷 Tirar foto ou escolher da galeria</span>
+                    <div class="foto-botoes">
+                        <label for="cadFotoCamera" class="btn-foto btn-camera">
+                            📸 Tirar foto
+                        </label>
+                        <input type="file" id="cadFotoCamera" accept="image/*" capture="environment" style="display:none;">
+                        
+                        <label for="cadFotoGaleria" class="btn-foto btn-galeria">
+                            🖼️ Galeria
+                        </label>
+                        <input type="file" id="cadFotoGaleria" accept="image/*" style="display:none;">
+                    </div>
+                </div>
+                
+                <!-- 6. SENHA -->
+                <input type="password" id="cadSenha" placeholder="Crie uma senha" required>
+                
+                <!-- 7. BOTÃO CADASTRAR -->
+                <button type="submit">Cadastrar</button>
+                
+            </form>
+            <p class="link">Já tem conta? <a href="#" id="linkLogin">Fazer login</a></p>
+        </div>
+
+        <footer>
+            <p>🏆 Celebrando 20 anos de história</p>
+        </footer>
+    </div>
+
+    <script src="js/tema.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>
