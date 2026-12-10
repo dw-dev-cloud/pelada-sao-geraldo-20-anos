@@ -1,173 +1,528 @@
 /* ========================================
-   🎨 IDENTIDADE VISUAL — PSG
-   Pelada São Geraldo (20 Anos)
-   Duas paletas: Camisa Clara e Camisa Escura
+   🌃 PSG CYBERPUNK — Pelada São Geraldo
+   Paleta: Vermelho PSG + Azul Marinho + Dourado Neon
    ======================================== */
 
-/* PALETA 1 — CAMISA CLARA (padrão) */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
 :root {
-    --fundo: #FFFFFF;
-    --fundo-secundario: #f8f9fa;
-    --primaria: #1a2744;
-    --primaria-escura: #0f1a2e;
-    --secundaria: #DA291C;
-    --destaque: #FFD700;
-    --texto: #1a2744;
-    --texto-claro: #FFFFFF;
-    --borda: #e0e0e0;
-    --sombra: rgba(26, 39, 68, 0.15);
-    --tabela-header: #1a2744;
-    --tabela-linha-hover: rgba(218, 41, 28, 0.08);
-    --input-bg: #FFFFFF;
-    --input-border: #ccc;
-    --card-bg: rgba(248, 249, 250, 0.95);
-    --badge-bg: #DA291C;
-    --badge-texto: #FFFFFF;
+    /* Cores PSG Cyberpunk */
+    --primaria: #DA291C;          /* Vermelho PSG */
+    --primaria-escura: #8B0000;   /* Vermelho escuro */
+    --secundaria: #004170;        /* Azul marinho */
+    --secundaria-clara: #0066B3;  /* Azul claro */
+    --destaque: #FFD700;          /* Dourado neon */
+    --destaque-glow: #FFEA00;     /* Dourado brilhante */
+    --fundo: #0a0a1a;             /* Fundo escuro cyber */
+    --fundo-secundario: #12122a;  /* Fundo cards */
+    --fundo-card: #1a1a3a;        /* Fundo cards internos */
+    --texto: #e0e0ff;             /* Texto claro */
+    --texto-escuro: #0a0a1a;      /* Texto escuro */
+    --borda: #2a2a5a;             /* Bordas */
+    --neon-vermelho: #ff003c;
+    --neon-azul: #00d4ff;
+    --neon-dourado: #FFD700;
+    --sucesso: #00ff88;
+    --perigo: #ff0055;
+    --aviso: #FFD700;
 }
 
-/* PALETA 2 — CAMISA ESCURA */
-html[data-theme="escuro"] {
-    --fundo: #0a1f3d;
-    --fundo-secundario: #0f2a52;
-    --primaria: #DA291C;
-    --primaria-escura: #a31f15;
-    --secundaria: #FFFFFF;
-    --destaque: #FFD700;
-    --texto: #FFFFFF;
-    --texto-claro: #0a1f3d;
-    --borda: rgba(255, 255, 255, 0.2);
-    --sombra: rgba(0, 0, 0, 0.5);
-    --tabela-header: #0a1f3d;
-    --tabela-linha-hover: rgba(218, 41, 28, 0.25);
-    --input-bg: rgba(255, 255, 255, 0.95);
-    --input-border: #FFD700;
-    --card-bg: rgba(15, 42, 82, 0.9);
-    --badge-bg: #FFD700;
-    --badge-texto: #0a1f3d;
+/* TEMA CLARO (Camisa Clara) */
+html[data-theme="claro"] {
+    --fundo: #f5f5f5;
+    --fundo-secundario: #ffffff;
+    --fundo-card: #ffffff;
+    --texto: #0a0a1a;
+    --borda: #DA291C;
 }
-
-/* ========================================
-   RESET E BASE
-   ======================================== */
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 body {
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
     background: var(--fundo);
     color: var(--texto);
     min-height: 100vh;
-    padding: 20px;
+    background-image: 
+        radial-gradient(circle at 20% 50%, rgba(218, 41, 28, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 65, 112, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+    background-attachment: fixed;
+}
+
+/* Efeito de scanlines sutis no fundo */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 212, 255, 0.02) 2px,
+        rgba(0, 212, 255, 0.02) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
 }
 
 .container {
     max-width: 1200px;
     margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
 }
 
 /* ========================================
-   HEADER
+   HEADER CYBERPUNK
    ======================================== */
-
 header {
-    text-align: center;
+    background: linear-gradient(135deg, var(--secundaria) 0%, var(--primaria) 100%);
     padding: 30px 20px;
-    border-bottom: 4px solid var(--secundaria);
-    margin-bottom: 30px;
-    background: linear-gradient(90deg, var(--primaria) 0%, var(--secundaria) 50%, var(--primaria) 100%);
     border-radius: 15px;
-    box-shadow: 0 4px 15px var(--sombra);
+    text-align: center;
+    margin-bottom: 30px;
     position: relative;
+    overflow: hidden;
+    box-shadow: 
+        0 0 30px rgba(218, 41, 28, 0.5),
+        0 0 60px rgba(0, 65, 112, 0.3),
+        inset 0 0 30px rgba(255, 215, 0, 0.1);
+    border: 2px solid var(--destaque);
 }
 
-header h1 {
-    font-size: 2.8em;
-    color: var(--texto-claro);
-    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.6);
-    letter-spacing: 3px;
-    font-weight: 900;
-    margin-top: 10px;
+/* Linhas neon animadas no header */
+header::before,
+header::after {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--destaque), transparent);
+    animation: scanline 3s linear infinite;
 }
 
-header .subtitulo {
-    color: var(--destaque);
-    font-size: 1.2em;
-    margin-top: 10px;
-    font-weight: bold;
-    letter-spacing: 2px;
-    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
-}
+header::before { top: 0; left: -100%; }
+header::after { bottom: 0; left: -100%; animation-delay: 1.5s; }
 
-html[data-theme="escuro"] header .subtitulo {
-    color: #FFFFFF;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+@keyframes scanline {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(50%); }
 }
 
 .logo-psg {
     display: inline-block;
-    background: var(--primaria);
-    color: var(--texto-claro);
-    padding: 10px 25px;
-    border-radius: 50px;
-    border: 3px solid var(--secundaria);
+    background: var(--fundo);
+    color: var(--destaque);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5em;
     font-weight: 900;
-    font-size: 1.8em;
-    letter-spacing: 4px;
-    box-shadow: 0 0 20px rgba(218, 41, 28, 0.5);
+    padding: 15px 40px;
+    border-radius: 50px;
+    border: 3px solid var(--destaque);
+    box-shadow: 
+        0 0 20px var(--destaque),
+        0 0 40px rgba(255, 215, 0, 0.5),
+        inset 0 0 20px rgba(255, 215, 0, 0.2);
+    text-shadow: 0 0 10px var(--destaque);
+    margin-bottom: 15px;
+    letter-spacing: 5px;
+}
+
+header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5em;
+    color: #fff;
+    text-shadow: 
+        0 0 10px var(--primaria),
+        0 0 20px var(--primaria),
+        2px 2px 4px rgba(0,0,0,0.5);
+    margin-bottom: 10px;
+    letter-spacing: 3px;
+}
+
+.subtitulo {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--destaque);
+    font-size: 1.2em;
+    text-shadow: 0 0 10px var(--destaque);
+    letter-spacing: 2px;
+}
+
+/* ========================================
+   BOTÕES CYBERPUNK
+   ======================================== */
+button, .btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.1em;
+    padding: 12px 25px;
+    border: 2px solid var(--destaque);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+}
+
+button:hover, .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px var(--destaque), 0 0 40px rgba(255, 215, 0, 0.5);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Efeito de brilho ao passar o mouse */
+button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+    transition: left 0.5s;
+}
+
+button:hover::before {
+    left: 100%;
 }
 
 .btn-tema {
     position: absolute;
-    top: 15px;
+    top: 20px;
     right: 20px;
-    background: var(--destaque);
-    color: var(--primaria-escura);
-    border: 2px solid var(--texto-claro);
-    padding: 8px 16px;
+    background: var(--fundo);
+    color: var(--destaque);
+    border: 2px solid var(--destaque);
+    padding: 10px 20px;
     border-radius: 25px;
-    cursor: pointer;
-    font-weight: bold;
     font-size: 0.9em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.3s;
-    z-index: 10;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
 }
 
-.btn-tema:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+.btn-verde {
+    background: linear-gradient(135deg, #00ff88, #00cc66);
+    color: var(--texto-escuro);
+    border-color: #00ff88;
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
 }
 
-.btn-tema .icone {
-    font-size: 1.2em;
+.btn-verde:hover {
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.8);
 }
 
-.header-admin,
-.header-atleta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    background: linear-gradient(90deg, var(--primaria) 0%, var(--secundaria) 100%);
-    padding: 20px;
+.btn-vermelho {
+    background: linear-gradient(135deg, var(--primaria), var(--primaria-escura));
+    color: #fff;
+    border-color: var(--neon-vermelho);
+    box-shadow: 0 0 15px rgba(255, 0, 60, 0.4);
+}
+
+.btn-vermelho:hover {
+    box-shadow: 0 0 25px rgba(255, 0, 60, 0.8);
+}
+
+.btn-azul {
+    background: linear-gradient(135deg, var(--secundaria), var(--secundaria-clara));
+    color: #fff;
+    border-color: var(--neon-azul);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+}
+
+.btn-azul:hover {
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.8);
+}
+
+/* ========================================
+   FORMULÁRIOS CYBERPUNK
+   ======================================== */
+.login-box, .cadastro-box {
+    background: var(--fundo-card);
+    padding: 40px;
     border-radius: 15px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 15px var(--sombra);
+    max-width: 500px;
+    margin: 0 auto;
+    border: 2px solid var(--destaque);
+    box-shadow: 
+        0 0 30px rgba(255, 215, 0, 0.2),
+        inset 0 0 30px rgba(0, 65, 112, 0.1);
     position: relative;
 }
 
-.header-admin h1,
-.header-atleta h1 {
-    font-size: 1.8em;
-    color: var(--texto-claro);
+.login-box::before, .cadastro-box::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, var(--primaria), var(--destaque), var(--secundaria), var(--primaria));
+    border-radius: 15px;
+    z-index: -1;
+    opacity: 0.3;
+    animation: borderGlow 3s linear infinite;
+    background-size: 400% 400%;
+}
+
+@keyframes borderGlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.login-box h2, .cadastro-box h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--destaque);
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2em;
+    text-shadow: 0 0 15px var(--destaque);
+    letter-spacing: 3px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 20px;
+    background: var(--fundo-secundario);
+    border: 2px solid var(--borda);
+    border-radius: 8px;
+    color: var(--texto);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1em;
+    transition: all 0.3s;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--destaque);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+    background: var(--fundo-card);
+}
+
+input::placeholder {
+    color: rgba(224, 224, 255, 0.4);
+}
+
+/* ========================================
+   RADIO BUTTONS (Pé preferido)
+   ======================================== */
+.radio-group {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.radio-label {
+    flex: 1;
+    min-width: 120px;
+    padding: 15px;
+    background: var(--fundo-secundario);
+    border: 2px solid var(--borda);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.radio-label:hover {
+    border-color: var(--destaque);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+.radio-label input[type="radio"] {
+    width: auto;
     margin: 0;
+}
+
+.radio-label input[type="radio"]:checked + span {
+    color: var(--destaque);
+    text-shadow: 0 0 10px var(--destaque);
+}
+
+.radio-label:has(input:checked) {
+    border-color: var(--destaque);
+    background: var(--fundo-card);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+}
+
+/* ========================================
+   UPLOAD DE FOTO
+   ======================================== */
+.foto-upload {
+    margin-bottom: 20px;
+}
+
+.foto-preview {
+    display: block;
+    width: 100%;
+    min-height: 150px;
+    background: var(--fundo-secundario);
+    border: 2px dashed var(--borda);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    color: var(--texto);
+    text-align: center;
+    padding: 20px;
+}
+
+.foto-preview img {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    border: 2px solid var(--destaque);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.foto-botoes {
+    display: flex;
+    gap: 15px;
+}
+
+.btn-foto {
+    flex: 1;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.3s;
+}
+
+.btn-camera {
+    background: linear-gradient(135deg, var(--primaria), var(--primaria-escura));
+    color: #fff;
+    border: 2px solid var(--neon-vermelho);
+    box-shadow: 0 0 15px rgba(255, 0, 60, 0.3);
+}
+
+.btn-camera:hover {
+    box-shadow: 0 0 25px rgba(255, 0, 60, 0.6);
+}
+
+.btn-galeria {
+    background: var(--fundo-secundario);
+    color: var(--destaque);
+    border: 2px solid var(--destaque);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+.btn-galeria:hover {
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+}
+
+/* ========================================
+   IDADE CALCULADA
+   ======================================== */
+.idade-info {
+    background: var(--fundo-secundario);
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid var(--destaque);
+    margin-bottom: 20px;
+    font-size: 1.1em;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+}
+
+.idade-info span {
+    color: var(--destaque);
+    font-weight: 700;
+    text-shadow: 0 0 10px var(--destaque);
+}
+
+.idade-info.erro {
+    border-left-color: var(--perigo);
+}
+
+.idade-info.erro span {
+    color: var(--perigo);
+    text-shadow: 0 0 10px var(--perigo);
+}
+
+/* ========================================
+   LINKS
+   ======================================== */
+.link {
+    text-align: center;
+    margin-top: 20px;
+    color: var(--texto);
+}
+
+.link a {
+    color: var(--destaque);
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.3s;
+    text-shadow: 0 0 5px var(--destaque);
+}
+
+.link a:hover {
+    text-shadow: 0 0 15px var(--destaque);
+    color: var(--destaque-glow);
+}
+
+/* ========================================
+   ADMIN HEADER
+   ======================================== */
+.header-admin {
+    background: linear-gradient(135deg, var(--secundaria) 0%, var(--primaria) 100%);
+    padding: 20px 30px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    box-shadow: 
+        0 0 30px rgba(218, 41, 28, 0.4),
+        0 0 60px rgba(0, 65, 112, 0.3);
+    border: 2px solid var(--destaque);
+    position: relative;
+    overflow: hidden;
+}
+
+.header-admin::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--destaque), transparent);
+    animation: scanline 3s linear infinite;
+}
+
+.header-admin h1 {
+    font-family: 'Orbitron', sans-serif;
+    color: #fff;
+    font-size: 2em;
+    text-shadow: 0 0 15px var(--primaria), 2px 2px 4px rgba(0,0,0,0.5);
+    letter-spacing: 3px;
 }
 
 .user-info {
@@ -177,588 +532,226 @@ html[data-theme="escuro"] header .subtitulo {
 }
 
 .user-info span {
-    background: var(--badge-bg);
-    color: var(--badge-texto);
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-weight: bold;
+    background: var(--primaria);
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    border: 2px solid var(--destaque);
+    box-shadow: 0 0 15px rgba(218, 41, 28, 0.5);
 }
 
 .btn-sair {
-    background: var(--secundaria);
-    color: var(--texto-claro);
-    border: 2px solid var(--texto-claro);
-    padding: 8px 16px;
+    background: transparent;
+    color: #fff;
+    border: 2px solid #fff;
+    padding: 8px 20px;
     border-radius: 8px;
     cursor: pointer;
-    font-weight: bold;
     transition: all 0.3s;
 }
 
 .btn-sair:hover {
-    background: var(--texto-claro);
-    color: var(--secundaria);
-}
-
-/* ========================================
-   LOGIN E CADASTRO
-   ======================================== */
-
-.login-box,
-.cadastro-box {
-    max-width: 420px;
-    margin: 30px auto;
-    background: var(--card-bg);
-    padding: 35px;
-    border-radius: 15px;
-    border: 2px solid var(--borda);
-    box-shadow: 0 8px 25px var(--sombra);
-}
-
-.login-box h2,
-.cadastro-box h2 {
-    text-align: center;
-    margin-bottom: 25px;
+    background: #fff;
     color: var(--primaria);
-    font-size: 1.8em;
-    letter-spacing: 2px;
-}
-
-html[data-theme="escuro"] .login-box h2,
-html[data-theme="escuro"] .cadastro-box h2 {
-    color: var(--destaque);
-}
-
-form input,
-form select {
-    width: 100%;
-    padding: 12px 15px;
-    margin-bottom: 15px;
-    border: 2px solid var(--input-border);
-    border-radius: 8px;
-    background: var(--input-bg);
-    font-size: 1em;
-    color: var(--primaria-escura);
-    transition: border 0.3s;
-}
-
-form input:focus,
-form select:focus {
-    outline: none;
-    border-color: var(--destaque);
-    box-shadow: 0 0 8px rgba(255, 215, 0, 0.3);
-}
-
-form button {
-    width: 100%;
-    padding: 14px;
-    background: linear-gradient(90deg, var(--primaria) 0%, var(--secundaria) 100%);
-    color: var(--texto-claro);
-    border: 2px solid var(--destaque);
-    border-radius: 8px;
-    font-size: 1.1em;
-    cursor: pointer;
-    font-weight: 900;
-    letter-spacing: 2px;
-    transition: all 0.3s;
-    margin-top: 10px;
-}
-
-form button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px var(--sombra);
-}
-
-.link {
-    text-align: center;
-    margin-top: 20px;
-    color: var(--texto);
-}
-
-.link a {
-    color: var(--secundaria);
-    text-decoration: none;
-    font-weight: bold;
-}
-
-html[data-theme="escuro"] .link a {
-    color: var(--destaque);
-}
-
-.link a:hover {
-    text-decoration: underline;
+    box-shadow: 0 0 20px #fff;
 }
 
 /* ========================================
-   CAMPOS DO CADASTRO
+   MENU DE ABAS CYBERPUNK
    ======================================== */
-
-.label-campo {
-    display: block;
-    margin-bottom: 8px;
-    margin-top: 10px;
-    font-weight: bold;
-    color: var(--texto);
-}
-
-.radio-group {
+.menu-admin, .menu-atleta {
     display: flex;
     gap: 10px;
+    margin-bottom: 30px;
     flex-wrap: wrap;
-    margin-bottom: 15px;
-}
-
-.radio-label {
-    flex: 1;
-    min-width: 110px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 15px;
-    background: var(--input-bg);
-    border: 2px solid var(--input-border);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.3s;
-    font-weight: bold;
-    color: var(--texto);
-}
-
-.radio-label:hover {
-    border-color: var(--destaque);
-    background: var(--fundo-secundario);
-}
-
-.radio-label input[type="radio"] {
-    width: auto;
-    margin: 0;
-    accent-color: var(--secundaria);
-    cursor: pointer;
-}
-
-.radio-label:has(input[type="radio"]:checked) {
-    border-color: var(--secundaria);
-    background: var(--fundo-secundario);
-    color: var(--secundaria);
-    box-shadow: 0 0 8px rgba(218, 41, 28, 0.3);
-}
-
-.idade-info {
-    background: var(--fundo-secundario);
-    padding: 10px 15px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    border-left: 4px solid var(--destaque);
-    font-weight: bold;
-    color: var(--texto);
-    margin-top: 10px;
-}
-
-.idade-info span {
-    color: var(--secundaria);
-    font-size: 1.2em;
-}
-
-.idade-info.erro {
-    border-left-color: #f44336;
-}
-
-.idade-info.erro span {
-    color: #f44336;
-}
-
-/* ========================================
-   📸 FOTO DO ATLETA
-   ======================================== */
-
-.foto-upload {
-    margin-bottom: 15px;
-}
-
-.foto-label {
-    display: block;
-    padding: 15px;
-    background: var(--input-bg);
-    border: 2px dashed var(--input-border);
-    border-radius: 8px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s;
-    color: var(--texto);
-    font-weight: bold;
-}
-
-.foto-label:hover {
-    border-color: var(--destaque);
-    background: var(--fundo-secundario);
-}
-
-.foto-preview {
-    display: block;
-    width: 100%;
-    height: 120px;
-    line-height: 120px;
-    background: var(--fundo-secundario);
-    border-radius: 8px;
-    color: #888;
-    overflow: hidden;
-}
-
-.foto-preview img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
-}
-
-.foto-botoes {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-}
-
-.btn-foto {
-    flex: 1;
-    padding: 12px;
-    text-align: center;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s;
-    border: 2px solid var(--input-border);
-    background: var(--input-bg);
-    color: var(--texto);
-}
-
-.btn-foto:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px var(--sombra);
-}
-
-.btn-camera {
-    background: var(--primaria);
-    color: var(--texto-claro);
-    border-color: var(--destaque);
-}
-
-.btn-camera:hover {
-    background: var(--primaria-escura);
-}
-
-.btn-galeria {
-    background: var(--fundo-secundario);
-    color: var(--texto);
-}
-
-.btn-galeria:hover {
-    background: var(--borda);
-}
-
-.foto-perfil {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid var(--destaque);
-    box-shadow: 0 4px 15px var(--sombra);
-    margin: 0 auto 20px;
-    display: block;
-    background: var(--fundo-secundario);
-}
-
-.foto-perfil-placeholder {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--primaria), var(--secundaria));
-    color: var(--texto-claro);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 3em;
-    font-weight: 900;
-    margin: 0 auto 20px;
-    border: 4px solid var(--destaque);
-    box-shadow: 0 4px 15px var(--sombra);
-}
-
-.pagamento-card {
-    background: linear-gradient(135deg, var(--primaria), var(--secundaria));
-    color: var(--texto-claro);
-    padding: 20px;
-    border-radius: 12px;
-    margin: 20px 0;
-    text-align: center;
-    box-shadow: 0 4px 15px var(--sombra);
-}
-
-.pagamento-card.pago {
-    background: linear-gradient(135deg, #2e7d32, #4caf50);
-}
-
-.pagamento-card.pendente {
-    background: linear-gradient(135deg, #f44336, #ff5722);
-}
-
-.pagamento-card h3 {
-    font-size: 1.5em;
-    margin-bottom: 10px;
-    color: var(--texto-claro);
-}
-
-.pagamento-card .valor {
-    font-size: 2em;
-    font-weight: 900;
-    color: var(--destaque);
-}
-
-.info-atleta {
-    background: var(--fundo-secundario);
-    padding: 20px;
-    border-radius: 12px;
-    margin-top: 20px;
-}
-
-.info-atleta p {
-    padding: 10px 0;
-    border-bottom: 1px solid var(--borda);
-    font-size: 1.1em;
-}
-
-.info-atleta p:last-child {
-    border-bottom: none;
-}
-
-.info-atleta strong {
-    color: var(--primaria);
-}
-
-html[data-theme="escuro"] .info-atleta strong {
-    color: var(--destaque);
-}
-
-/* ========================================
-   MENU DE ABAS
-   ======================================== */
-
-.menu-admin,
-.menu-atleta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 25px;
     justify-content: center;
 }
 
 .tab-btn {
-    padding: 12px 20px;
-    background: var(--fundo-secundario);
-    border: 2px solid var(--borda);
+    padding: 15px 25px;
+    background: var(--fundo-card);
     color: var(--texto);
-    border-radius: 8px;
+    border: 2px solid var(--borda);
+    border-radius: 10px;
     cursor: pointer;
-    font-size: 1em;
-    font-weight: bold;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.1em;
     transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
 }
 
 .tab-btn:hover {
-    background: var(--secundaria);
-    color: var(--texto-claro);
     border-color: var(--destaque);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    transform: translateY(-2px);
 }
 
 .tab-btn.active {
-    background: var(--secundaria);
+    background: linear-gradient(135deg, var(--primaria), var(--primaria-escura));
+    color: #fff;
     border-color: var(--destaque);
-    color: var(--texto-claro);
-    box-shadow: 0 4px 10px var(--sombra);
+    box-shadow: 
+        0 0 20px rgba(218, 41, 28, 0.6),
+        0 0 40px rgba(255, 215, 0, 0.3);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.tab-btn.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+    animation: shine 2s infinite;
+}
+
+@keyframes shine {
+    0% { left: -100%; }
+    100% { left: 100%; }
 }
 
 /* ========================================
    CONTEÚDO DAS ABAS
    ======================================== */
-
 .tab-content {
     display: none;
-    background: var(--card-bg);
-    padding: 25px;
+    background: var(--fundo-card);
+    padding: 30px;
     border-radius: 15px;
-    margin-bottom: 20px;
-    border: 1px solid var(--borda);
-    box-shadow: 0 4px 12px var(--sombra);
+    border: 2px solid var(--borda);
+    box-shadow: 
+        0 0 30px rgba(0, 65, 112, 0.2),
+        inset 0 0 30px rgba(0, 0, 0, 0.3);
+    animation: fadeIn 0.5s;
 }
 
 .tab-content.active {
     display: block;
-    animation: fadeIn 0.4s ease;
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(20px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 .tab-content h2 {
-    color: var(--primaria);
-    margin-bottom: 20px;
-    border-bottom: 2px solid var(--secundaria);
-    padding-bottom: 10px;
-    font-size: 1.6em;
-}
-
-html[data-theme="escuro"] .tab-content h2 {
+    font-family: 'Orbitron', sans-serif;
     color: var(--destaque);
+    margin-bottom: 25px;
+    font-size: 1.8em;
+    text-shadow: 0 0 15px var(--destaque);
+    border-bottom: 2px solid var(--primaria);
+    padding-bottom: 15px;
+    letter-spacing: 2px;
 }
 
 /* ========================================
-   CONTROLES E BOTÕES
+   CONTROLES
    ======================================== */
-
 .controles {
     display: flex;
     gap: 15px;
-    align-items: center;
+    margin-bottom: 25px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
+    align-items: center;
 }
 
 .controles label {
-    font-weight: bold;
+    font-weight: 700;
     color: var(--texto);
+    margin-right: 10px;
 }
 
 .controles input[type="number"] {
-    padding: 10px;
-    border-radius: 8px;
-    border: 2px solid var(--destaque);
-    background: var(--input-bg);
-    color: var(--primaria-escura);
-    font-weight: bold;
     width: 80px;
-}
-
-.btn-verde {
-    background: #2e7d32;
-    color: var(--texto-claro);
-    border: 2px solid var(--texto-claro);
-    padding: 10px 20px;
+    padding: 10px;
+    background: var(--fundo-secundario);
+    border: 2px solid var(--borda);
     border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s;
-}
-
-.btn-verde:hover {
-    background: #1b5e20;
-    transform: translateY(-2px);
-}
-
-.btn-vermelho {
-    background: var(--secundaria);
-    color: var(--texto-claro);
-    border: 2px solid var(--texto-claro);
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s;
-}
-
-.btn-vermelho:hover {
-    background: var(--primaria-escura);
-    transform: translateY(-2px);
-}
-
-.btn-azul {
-    background: var(--primaria);
-    color: var(--texto-claro);
-    border: 2px solid var(--destaque);
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: all 0.3s;
-}
-
-.btn-azul:hover {
-    background: var(--primaria-escura);
-    transform: translateY(-2px);
-}
-
-.btn-azul:disabled {
-    background: #666;
-    cursor: not-allowed;
-    border-color: #999;
-    transform: none;
+    color: var(--texto);
+    font-size: 1.1em;
+    text-align: center;
 }
 
 .status {
-    padding: 8px 16px;
-    background: var(--fundo-secundario);
-    border-radius: 20px;
-    font-weight: bold;
-    border: 1px solid var(--destaque);
-    color: var(--texto);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1.1em;
+    border: 2px solid;
 }
 
 /* ========================================
-   TABELAS
+   TABELAS CYBERPUNK
    ======================================== */
-
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 15px;
+    margin-top: 20px;
     background: var(--fundo-secundario);
     border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 2px 8px var(--sombra);
+    box-shadow: 0 0 20px rgba(0, 65, 112, 0.3);
 }
 
-th,
-td {
-    padding: 12px 15px;
+thead {
+    background: linear-gradient(135deg, var(--secundaria), var(--primaria));
+}
+
+th {
+    padding: 15px;
     text-align: left;
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95em;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    border-bottom: 2px solid var(--destaque);
+}
+
+td {
+    padding: 15px;
     border-bottom: 1px solid var(--borda);
     color: var(--texto);
 }
 
-th {
-    background: var(--tabela-header);
-    color: var(--texto-claro);
-    font-weight: bold;
-    border-bottom: 3px solid var(--secundaria);
-    letter-spacing: 1px;
+tbody tr {
+    transition: all 0.3s;
 }
 
-tr:hover {
-    background: var(--tabela-linha-hover);
+tbody tr:hover {
+    background: var(--fundo-card);
+    box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.1);
 }
 
 /* ========================================
-   EQUIPES DO SORTEIO
+   EQUIPES / CARDS
    ======================================== */
-
 .equipe {
     background: var(--fundo-secundario);
     padding: 20px;
     border-radius: 12px;
     margin-bottom: 15px;
-    border-left: 5px solid var(--secundaria);
-    box-shadow: 0 4px 10px var(--sombra);
+    border-left: 4px solid var(--destaque);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+    transition: all 0.3s;
+}
+
+.equipe:hover {
+    transform: translateX(5px);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
 }
 
 .equipe h3 {
-    color: var(--primaria);
-    margin-bottom: 12px;
-    font-size: 1.4em;
-    letter-spacing: 1px;
-}
-
-html[data-theme="escuro"] .equipe h3 {
     color: var(--destaque);
+    margin-bottom: 10px;
+    font-family: 'Orbitron', sans-serif;
+    text-shadow: 0 0 10px var(--destaque);
 }
 
 .equipe ul {
@@ -777,56 +770,268 @@ html[data-theme="escuro"] .equipe h3 {
 }
 
 /* ========================================
-   FOOTER
+   NÍVEL / ESTRELAS
    ======================================== */
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: var(--destaque);
-    margin-top: 30px;
-    border-top: 2px solid var(--secundaria);
-    font-weight: bold;
-    letter-spacing: 1px;
+.nivel-container {
     background: var(--fundo-secundario);
-    border-radius: 10px;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    border: 2px solid var(--destaque);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+    margin: 20px 0;
+}
+
+.nivel-titulo {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--destaque);
+    font-size: 1.3em;
+    margin-bottom: 15px;
+    text-shadow: 0 0 15px var(--destaque);
+}
+
+.estrelas {
+    font-size: 2.5em;
+    color: var(--destaque);
+    text-shadow: 0 0 20px var(--destaque);
+    letter-spacing: 5px;
+    margin: 15px 0;
+}
+
+.estrela-vazia {
+    color: var(--borda);
+    opacity: 0.3;
+}
+
+.nivel-numero {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5em;
+    color: var(--destaque);
+    font-weight: 900;
+    text-shadow: 0 0 15px var(--destaque);
+}
+
+.nivel-admin {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 10px 0;
+}
+
+.nivel-admin label {
+    font-weight: 700;
+    color: var(--texto);
+    min-width: 60px;
+}
+
+.nivel-admin input[type="range"] {
+    flex: 1;
+    height: 8px;
+    border-radius: 5px;
+    background: var(--borda);
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.nivel-admin input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--destaque);
+    cursor: pointer;
+    box-shadow: 0 0 15px var(--destaque);
+}
+
+.nivel-valor {
+    font-weight: 900;
+    color: var(--destaque);
+    font-size: 1.3em;
+    min-width: 50px;
+    text-align: center;
+    text-shadow: 0 0 10px var(--destaque);
 }
 
 /* ========================================
-   RESPONSIVO
+   PAGAMENTO CARD
    ======================================== */
+.pagamento-card {
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    margin: 20px 0;
+    border: 2px solid;
+}
 
+.pagamento-card.pago {
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 204, 102, 0.1));
+    border-color: var(--sucesso);
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+}
+
+.pagamento-card.pago h3 {
+    color: var(--sucesso);
+    text-shadow: 0 0 15px var(--sucesso);
+    font-family: 'Orbitron', sans-serif;
+}
+
+.pagamento-card.pendente {
+    background: linear-gradient(135deg, rgba(255, 0, 85, 0.1), rgba(139, 0, 0, 0.1));
+    border-color: var(--perigo);
+    box-shadow: 0 0 30px rgba(255, 0, 85, 0.3);
+}
+
+.pagamento-card.pendente h3 {
+    color: var(--perigo);
+    text-shadow: 0 0 15px var(--perigo);
+    font-family: 'Orbitron', sans-serif;
+}
+
+.valor {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5em;
+    color: var(--destaque);
+    text-shadow: 0 0 20px var(--destaque);
+    margin: 15px 0;
+}
+
+/* ========================================
+   INFO ATLETA
+   ======================================== */
+.info-atleta {
+    background: var(--fundo-secundario);
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    border: 1px solid var(--borda);
+}
+
+.info-atleta p {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--borda);
+    font-size: 1.1em;
+}
+
+.info-atleta p:last-child {
+    border-bottom: none;
+}
+
+.info-atleta strong {
+    color: var(--destaque);
+    text-shadow: 0 0 5px var(--destaque);
+}
+
+/* ========================================
+   FOTO PERFIL
+   ======================================== */
+.foto-perfil {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--destaque);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    display: block;
+    margin: 0 auto 20px;
+}
+
+.foto-perfil-placeholder {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primaria), var(--secundaria));
+    color: #fff;
+    font-size: 4em;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    border: 4px solid var(--destaque);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+footer {
+    text-align: center;
+    padding: 30px;
+    margin-top: 50px;
+    color: var(--destaque);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1em;
+    text-shadow: 0 0 15px var(--destaque);
+    border-top: 2px solid var(--borda);
+    letter-spacing: 2px;
+}
+
+/* ========================================
+   LABEL CAMPO
+   ======================================== */
+.label-campo {
+    display: block;
+    font-weight: 700;
+    color: var(--texto);
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+
+/* ========================================
+   RESPONSIVO MOBILE
+   ======================================== */
 @media (max-width: 768px) {
-    header h1 {
-        font-size: 1.8em;
+    .container {
+        padding: 10px;
     }
 
-    .header-admin h1,
-    .header-atleta h1 {
-        font-size: 1.3em;
+    header {
+        padding: 20px 15px;
+    }
+
+    .logo-psg {
+        font-size: 1.8em;
+        padding: 10px 25px;
+    }
+
+    header h1 {
+        font-size: 1.5em;
+    }
+
+    .subtitulo {
+        font-size: 0.9em;
     }
 
     .btn-tema {
         position: static;
-        margin-top: 10px;
+        margin-bottom: 15px;
+        display: inline-block;
     }
 
-    .menu-admin,
-    .menu-atleta {
+    .login-box, .cadastro-box {
+        padding: 25px 20px;
+    }
+
+    .login-box h2, .cadastro-box h2 {
+        font-size: 1.5em;
+    }
+
+    .menu-admin, .menu-atleta {
         flex-direction: column;
     }
 
     .tab-btn {
         width: 100%;
+        text-align: center;
     }
 
-    table {
-        font-size: 0.9em;
+    .tab-content {
+        padding: 20px 15px;
     }
 
-    th,
-    td {
-        padding: 8px;
+    .tab-content h2 {
+        font-size: 1.3em;
     }
 
     .controles {
@@ -834,37 +1039,81 @@ footer {
         align-items: stretch;
     }
 
-    .btn-verde,
-    .btn-vermelho,
-    .btn-azul {
+    .controles button {
         width: 100%;
     }
 
-    .user-info {
+    table {
+        font-size: 0.85em;
+    }
+
+    th, td {
+        padding: 10px 8px;
+    }
+
+    .header-admin {
         flex-direction: column;
-        gap: 10px;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .header-admin h1 {
+        font-size: 1.3em;
+    }
+
+    .user-info {
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .radio-group {
         flex-direction: column;
     }
 
-    .radio-label {
-        width: 100%;
+    .foto-botoes {
+        flex-direction: column;
     }
-    /* QR Code */
-#qrContainer img {
-    border-radius: 8px;
-    border: 3px solid var(--destaque);
-    background: #fff;
-    padding: 5px;
+
+    .nivel-admin {
+        flex-wrap: wrap;
+    }
+
+    .valor {
+        font-size: 1.8em;
+    }
+
+    .estrelas {
+        font-size: 1.8em;
+    }
 }
 
-/* Info rodada */
-#infoRodada {
-    background: var(--fundo-secundario);
-    padding: 12px;
-    border-radius: 8px;
-    border-left: 4px solid var(--destaque);
+/* ========================================
+   ANIMAÇÕES GLOBAIS
+   ======================================== */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
 }
+
+@keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px var(--destaque); }
+    50% { box-shadow: 0 0 40px var(--destaque), 0 0 60px rgba(255, 215, 0, 0.5); }
+}
+
+/* Scrollbar cyberpunk */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--fundo);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--primaria), var(--secundaria));
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--destaque);
 }
