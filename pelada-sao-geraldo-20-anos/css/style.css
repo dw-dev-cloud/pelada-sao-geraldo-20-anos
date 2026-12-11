@@ -1116,4 +1116,74 @@ footer {
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--destaque);
+
+    /* ========================================
+   BOTÃO DE TEMA NO FOOTER
+   ======================================== */
+.footer-tema {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    margin-top: 30px;
+    border-top: 1px solid var(--borda);
+    flex-wrap: wrap;
+}
+
+.btn-tema-footer {
+    background: var(--fundo-card);
+    color: var(--destaque);
+    border: 2px solid var(--destaque);
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.95em;
+    transition: all 0.3s;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+}
+
+.btn-tema-footer:hover {
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+    transform: translateY(-2px);
+}
+
+.footer-tema .tema-info {
+    color: var(--texto);
+    font-size: 0.85em;
+    opacity: 0.6;
+}
+
+/* Esconde o botão de tema no header (se existir) */
+.header-admin .btn-tema,
+header .btn-tema {
+    display: none !important;
+}
+
+/* Partida: botão de tema no canto inferior esquerdo */
+.btn-tema-partida {
+    position: fixed !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: 15px;
+    left: 15px;
+    background: rgba(0, 0, 0, 0.7);
+    color: var(--destaque);
+    border: 2px solid var(--destaque);
+    padding: 10px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.9em;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+}
+
+.btn-tema-partida:hover {
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+}
 }

@@ -474,7 +474,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const valorInput = document.getElementById('configValorPix');
         if (chaveInput) chaveInput.value = rodada.chavePix || '';
         if (valorInput) valorInput.value = rodada.valor || 20;
-    }
+    }// Depois de cada alert() de sucesso, adiciona:
+SoundFX.success();
+
+// Depois de cada alert() de erro, adiciona:
+SoundFX.error();
 
     const btnSalvarConfig = document.getElementById('btnSalvarConfig');
     if (btnSalvarConfig) {
