@@ -4,44 +4,40 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // 👁️ OLHO — mostra/esconde a senha do login
-const senhaInput = document.getElementById('loginSenha');
-if (senhaInput && senhaInput.parentElement && !document.getElementById('toggleSenha')) {
-    senhaInput.parentElement.style.position = 'relative';
+// 👁️ OLHO DA SENHA — versão blindada (dentro do campo)
+function adicionarOlho(inputId) {
+    const inp = document.getElementById(inputId);
+    if (!inp || inp.dataset.olho) return;
+    inp.dataset.olho = '1';
+
+    // wrapper com position relative e altura = altura do input
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:100%;display:block;';
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+
+    // input ocupa o wrap e ganha espaço à direita pro olho
+    inp.style.boxSizing = 'border-box';
+    inp.style.paddingRight = '44px';
+
+    // botão do olho
     const btn = document.createElement('button');
-    btn.id = 'toggleSenha';
     btn.type = 'button';
     btn.textContent = '👁️';
     btn.title = 'Mostrar senha';
-    btn.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.2em;padding:0;';
-    senhaInput.parentElement.appendChild(btn);
+    btn.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.25em;line-height:1;padding:4px;z-index:5;';
+    wrap.appendChild(btn);
+
     btn.addEventListener('click', () => {
-        const mostrando = senhaInput.type === 'text';
-        senhaInput.type = mostrando ? 'password' : 'text';
-        btn.textContent = mostrando ? '👁️' : '🙈';
+        const visivel = inp.type === 'text';
+        inp.type = visivel ? 'password' : 'text';
+        btn.textContent = visivel ? '👁️' : '🙈';
+        btn.title = visivel ? 'Mostrar senha' : 'Esconder senha';
     });
 }
-    const loginForm = document.getElementById('loginForm');
-    const cadastroForm = document.getElementById('cadastroForm');
-    const linkCadastro = document.getElementById('linkCadastro');
-    const linkLogin = document.getElementById('linkLogin');
-    const loginBox = document.querySelector('.login-box');
-    const cadastroBox = document.getElementById('cadastroBox');
 
-    if (linkCadastro) {
-        linkCadastro.addEventListener('click', (e) => {
-            e.preventDefault();
-            loginBox.style.display = 'none';
-            cadastroBox.style.display = 'block';
-        });
-    }
-
-    if (linkLogin) {
-        linkLogin.addEventListener('click', (e) => {
-            e.preventDefault();
-            cadastroBox.style.display = 'none';
-            loginBox.style.display = 'block';
-        });
-    }
+adicionarOlho('loginSenha');   // campo de senha do login
+adicionarOlho('cadSenha');     // campo de senha do cadastro (se existir)
 
     // === CÁLCULO AUTOMÁTICO DE IDADE ===
     const inputNascimento = document.getElementById('cadNascimento');
