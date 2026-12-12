@@ -3,6 +3,23 @@
 // ========================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    // 👁️ OLHO — mostra/esconde a senha do login
+const senhaInput = document.getElementById('loginSenha');
+if (senhaInput && senhaInput.parentElement && !document.getElementById('toggleSenha')) {
+    senhaInput.parentElement.style.position = 'relative';
+    const btn = document.createElement('button');
+    btn.id = 'toggleSenha';
+    btn.type = 'button';
+    btn.textContent = '👁️';
+    btn.title = 'Mostrar senha';
+    btn.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.2em;padding:0;';
+    senhaInput.parentElement.appendChild(btn);
+    btn.addEventListener('click', () => {
+        const mostrando = senhaInput.type === 'text';
+        senhaInput.type = mostrando ? 'password' : 'text';
+        btn.textContent = mostrando ? '👁️' : '🙈';
+    });
+}
     const loginForm = document.getElementById('loginForm');
     const cadastroForm = document.getElementById('cadastroForm');
     const linkCadastro = document.getElementById('linkCadastro');
