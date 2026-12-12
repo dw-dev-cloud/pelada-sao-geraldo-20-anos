@@ -357,6 +357,123 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+    // ========================================
+// 🔐 GESTÃO DE CONTA (editar senha do admin)
+// ========================================
+const painelConta = document.createElement('div');
+painelConta.className = 'tab-content';
+painelConta.id = 'tab-conta';
+painelConta.innerHTML = `
+    <h3 style="color:var(--destaque);margin-bottom:20px;">🔐 Gestão de Conta</h3>
+    <div style="background:var(--card-bg);padding:20px;border-radius:12px;max-width:500px;">
+        <div style="margin-bottom:15px;">
+            <label style="font-weight:bold;color:var(--texto);display:block;margin-bottom:8px;">👤 Nome do Administrador</label>
+            <input type="text" id="adminNomeEdit" readonly 
+                   style="width:100%;padding:12px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);font-size:1em;color:#888;">
+        </div>
+        <div style="margin-bottom:15px;">
+            <label style="font-weight:bold;color:var(--texto);display:block;margin-bottom:8px;">🔑 Nova Senha</label>
+            <div style="position:relative;">
+                <input type="password" id="adminNovaSenha" placeholder="Digite a nova senha (mín. 4 caracteres)"
+                       style="width:100%;padding:12px;padding-right:44px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);font-size:1em;">
+                <button type="button" id="olhoNovaSenha" 
+                        style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.25em;">👁️</button>
+            </div>
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="font-weight:bold;color:var(--texto);display:block;margin-bottom:8px;">🔑 Confirmar Nova Senha</label>
+            <div style="position:relative;">
+                <input type="password" id="adminConfirmaSenha" placeholder="Repita a nova senha"
+                       style="width:100%;padding:12px;padding-right:44px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);font-size:1em;">
+                <button type="button" id="olhoConfirmaSenha" 
+                        style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.25em;">👁️</button>
+            </div>
+        </div>
+        <button id="btnSalvarSenha" 
+                style="background:var(--destaque);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-size:1em;font-weight:bold;cursor:pointer;">
+            💾 Salvar Nova Senha
+        </button>
+    </div>
+`;
+
+// Insere a aba ANTES da aba gestão de atletas
+const tabGestao = document.getElementById('tab-gestao');
+if (tabGestao) {
+    tabGestao.parentNode.insertBefore(painelConta, tabGestao);
+}
+
+// Adiciona o botão da aba no menu (junto com Gestão e Config)
+const menuAbas = document.querySelector('.tab-buttons') || document.querySelector('[style*="GESTÃO"]')?.parentElement;
+if (!document.getElementById('btn-tab-conta')) {
+    const btnConta = document.createElement('button');
+    btnConta.id = 'btn-tab-conta';
+    btnConta.className = 'tab-btn';
+    btnConta.setAttribute('data-tab', 'conta');
+    btnConta.innerHTML = '🔐 CONTA';
+    btnConta.style.cssText = 'background:var(--card-bg);color:var(--texto);border:2px solid var(--input-border);padding:12px 20px;border-radius:8px;font-size:1em;cursor:pointer;font-weight:bold;';
+    
+    // Tenta achar onde inserir (ao lado dos botões Gestão e Config)
+    const btnGestao = [...document.querySelectorAll('.tab-btn')].find(b => b.getAttribute('data-tab') === 'gestao');
+    if (btnGestao) {
+        btnGestao.parentNode.insertBefore(btnConta, btnGestao.nextSibling);
+    } else {
+        // Fallback: adiciona no final do container de abas
+        const container = document.querySelector('.tab-buttons') || document.querySelector('button[data-tab="config"]')?.parentElement;
+        if (container) container.appendChild(btnConta);
+    }
+}
+
+// Handler do botão da aba
+const btnTabConta = document.getElementById('btn-tab-conta');
+if (btnTabConta) {
+    btnTabConta.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        btnTabConta.classList.add('active');
+        painelConta.classList.add('active');
+        carregarDadosConta();
+    });
+}
+
+// Preenche o nome do admin atual
+function carregarDadosConta() {
+    const admin = Storage.getAdmin();
+    const nomeInput = document.getElementById('adminNomeEdit');
+    if (nomeInput && admin) nomeInput.value = admin.nome || '—';
+}
+
+// Olhos das senhas
+['olhoNovaSenha', 'olhoConfirmaSenha'].forEach(id => {
+    const btn = document.getElementById(id);
+    const inputId = id === 'olhoNovaSenha' ? 'adminNovaSenha' : 'adminConfirmaSenha';
+    const input = document.getElementById(inputId);
+    if (btn && input) {
+        btn.addEventListener('click', () => {
+            const visivel = input.type === 'text';
+            input.type = visivel ? 'password' : 'text';
+            btn.textContent = visivel ? '👁️' : '🙈';
+        });
+    }
+});
+
+// Salvar nova senha
+const btnSalvarSenha = document.getElementById('btnSalvarSenha');
+if (btnSalvarSenha) {
+    btnSalvarSenha.addEventListener('click', () => {
+        const nova = document.getElementById('adminNovaSenha').value.trim();
+        const confirma = document.getElementById('adminConfirmaSenha').value.trim();
+        const admin = Storage.getAdmin();
+
+        if (!admin) { alert('⚠️ Nenhum admin cadastrado!'); return; }
+        if (nova.length < 4) { alert('⚠️ Senha deve ter pelo menos 4 caracteres!'); return; }
+        if (nova !== confirma) { alert('⚠️ As senhas não conferem!'); return; }
+
+        Storage.setAdmin({ ...admin, senha: nova });
+        document.getElementById('adminNovaSenha').value = '';
+        document.getElementById('adminConfirmaSenha').value = '';
+        alert('✅ Senha alterada com sucesso!');
+    });
+}
 
     // ========================================
     // ABA: GESTÃO DE ATLETAS
