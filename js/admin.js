@@ -27,6 +27,141 @@ document.addEventListener('DOMContentLoaded', () => {
             if (btn.getAttribute('data-tab') === 'lista') renderizarInscritos();
             if (btn.getAttribute('data-tab') === 'sorteio') renderizarSorteio();
             if (btn.getAttribute('data-tab') === 'config') carregarConfig();
+
+            // ========================================
+// ➕ INSCRIÇÃO MANUAL + LISTA PRÓPRIA (admin)
+// ========================================
+(function(){
+  const tabela = document.getElementById('tabelaInscritos');
+  const containerLista = tabela ? tabela.closest('.tab-content') : null;
+  if (!containerLista) return;
+
+  // barra de botões
+  const barra = document.createElement('div');
+  barra.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;';
+  barra.innerHTML = `
+    <button id="btnAvulso" style="background:var(--destaque);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">➕ Adicionar Atleta (sem app)</button>
+    <button id="btnListaPropria" style="background:#1565c0;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">📋 Montar Minha Lista</button>
+  `;
+  containerLista.insertBefore(barra, tabela);
+
+  // ---------- MODAL AVULSO ----------
+  const modalAvulso = document.createElement('div');
+  modalAvulso.id='modalAvulso';
+  modalAvulso.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:20px;';
+  modalAvulso.innerHTML = `
+    <div style="background:#111;color:#fff;max-width:420px;width:100%;padding:24px;border-radius:14px;border:2px solid var(--destaque);">
+      <h3 style="color:var(--destaque);margin-bottom:16px;">➕ Adicionar Atleta</h3>
+      <label style="display:block;margin-bottom:6px;font-weight:bold;">Atleta cadastrado</label>
+      <select id="selAvulso" style="width:100%;padding:12px;border-radius:8px;border:2px solid #333;background:#000;color:#fff;margin-bottom:14px;"></select>
+      <div id="boxNovo" style="display:none;margin-bottom:14px;">
+        <label style="display:block;margin-bottom:6px;font-weight:bold;">Nome (novo)</label>
+        <input id="nomeNovo" type="text" placeholder="Nome do atleta" style="width:100%;padding:12px;border-radius:8px;border:2px solid #333;background:#000;color:#fff;margin-bottom:10px;">
+        <label style="display:block;margin-bottom:6px;font-weight:bold;">Posição</label>
+        <select id="posNovo" style="width:100%;padding:12px;border-radius:8px;border:2px solid #333;background:#000;color:#fff;">
+          <option>GOL</option><option>ZAG</option><option>MEI</option><option>ATA</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="cancelAvulso" style="background:#444;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;">Cancelar</button>
+        <button id="okAvulso" style="background:var(--destaque);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">Adicionar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modalAvulso);
+
+  function abrirAvulso(){
+    const sel = document.getElementById('selAvulso');
+    sel.innerHTML = '<option value="">— Novo atleta (nome livre) —</option>';
+    Storage.getAtletas().forEach(a=>{
+      const o=document.createElement('option'); o.value=a.id; o.textContent=`${a.nome} (${a.posicao})`; sel.appendChild(o);
+    });
+    document.getElementById('boxNovo').style.display='none';
+    modalAvulso.style.display='flex';
+  }
+  document.getElementById('btnAvulso').addEventListener('click', abrirAvulso);
+  document.getElementById('selAvulso').addEventListener('change', e=>{
+    document.getElementById('boxNovo').style.display = e.target.value==='' ? 'block':'none';
+  });
+  document.getElementById('cancelAvulso').addEventListener('click', ()=> modalAvulso.style.display='none');
+  document.getElementById('okAvulso').addEventListener('click', ()=>{
+    const sel=document.getElementById('selAvulso').value;
+    if(sel){
+      Storage.atualizarAtleta(sel,{inscrito:true,pagamentoStatus:'confirmado'});
+    } else {
+      const nome=document.getElementById('nomeNovo').value.trim();
+      if(!nome){alert('⚠️ Digite o nome!');return;}
+      Storage.addAtleta({nome, posicao:document.getElementById('posNovo').value, pe:'D', inscrito:true, pagamentoStatus:'confirmado'});
+    }
+    modalAvulso.style.display='none';
+    if(typeof renderizarInscritos==='function') renderizarInscritos();
+    alert('✅ Atleta adicionado à rodada!');
+  });
+
+  // ---------- MODAL LISTA PRÓPRIA ----------
+  const modalLista = document.createElement('div');
+  modalLista.id='modalLista';
+  modalLista.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;padding:20px;';
+  modalLista.innerHTML = `
+    <div style="background:#111;color:#fff;max-width:480px;width:100%;max-height:80vh;overflow:auto;padding:24px;border-radius:14px;border:2px solid #1565c0;">
+      <h3 style="color:#1565c0;margin-bottom:6px;">📋 Montar Minha Lista</h3>
+      <p style="color:#aaa;font-size:.9em;margin-bottom:14px;">Marque quem vai jogar nesta rodada. A lista marcada será a lista oficial de inscritos.</p>
+      <div id="checkLista" style="margin-bottom:16px;"></div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <input id="avulsoLista" type="text" placeholder="Nome avulso" style="flex:1;padding:10px;border-radius:8px;border:2px solid #333;background:#000;color:#fff;">
+        <button id="addAvulsoLista" style="background:#1565c0;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;">+ Add</button>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="cancelLista" style="background:#444;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;">Cancelar</button>
+        <button id="okLista" style="background:#1565c0;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">Salvar Lista</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modalLista);
+
+  let avulsosLista=[];
+  function abrirLista(){
+    avulsosLista=[];
+    const wrap=document.getElementById('checkLista');
+    wrap.innerHTML='';
+    const atletas=Storage.getAtletas();
+    if(atletas.length===0){ wrap.innerHTML='<p style="color:#888;">Nenhum atleta cadastrado ainda.</p>'; }
+    atletas.forEach(a=>{
+      const lbl=document.createElement('label');
+      lbl.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #222;cursor:pointer;';
+      lbl.innerHTML=`<input type="checkbox" class="chk-atleta" value="${a.id}" ${a.inscrito?'checked':''}> ${a.nome} <span style="color:#888;">(${a.posicao})</span>`;
+      wrap.appendChild(lbl);
+    });
+    document.getElementById('avulsoLista').value='';
+    modalLista.style.display='flex';
+  }
+  document.getElementById('btnListaPropria').addEventListener('click', abrirLista);
+  document.getElementById('addAvulsoLista').addEventListener('click', ()=>{
+    const n=document.getElementById('avulsoLista').value.trim();
+    if(!n){alert('⚠️ Digite um nome!');return;}
+    avulsosLista.push(n);
+    document.getElementById('avulsoLista').value='';
+    const wrap=document.getElementById('checkLista');
+    const lbl=document.createElement('label');
+    lbl.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #222;cursor:pointer;';
+    lbl.innerHTML=`<input type="checkbox" class="chk-avulso" checked> ${n} <span style="color:#1565c0;">(avulso)</span>`;
+    wrap.appendChild(lbl);
+  });
+  document.getElementById('cancelLista').addEventListener('click', ()=> modalLista.style.display='none');
+  document.getElementById('okLista').addEventListener('click', ()=>{
+    const marcados=[...document.querySelectorAll('.chk-atleta:checked')].map(c=>c.value);
+    Storage.getAtletas().forEach(a=>{
+      const entra = marcados.includes(String(a.id));
+      Storage.atualizarAtleta(a.id,{inscrito:entra, pagamentoStatus: entra?'confirmado':'pendente'});
+    });
+    avulsosLista.forEach(nome=>{
+      const existe=Storage.getAtletas().find(a=>a.nome.toLowerCase()===nome.toLowerCase());
+      if(existe){ Storage.atualizarAtleta(existe.id,{inscrito:true,pagamentoStatus:'confirmado'}); }
+      else { Storage.addAtleta({nome, posicao:'—', pe:'D', inscrito:true, pagamentoStatus:'confirmado'}); }
+    });
+    modalLista.style.display='none';
+    if(typeof renderizarInscritos==='function') renderizarInscritos();
+    alert('✅ Lista salva!');
+  });
+})();
         });
     });
 
