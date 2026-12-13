@@ -167,23 +167,23 @@ adicionarOlho('cadSenha');     // campo de senha do cadastro (se existir)
                 return;
             }
 
-            const novoAtleta = {
-                id: Date.now(),
-                nome,
-                posicao,
-                pe,
-                nascimento,
-                idade,
-                senha,
-                foto: fotoBase64 || '',
-                inscrito: false,
-                pagamentoStatus: 'pendente',
-                gols: 0,
-                assistencias: 0,
-                partidas: 0,
-                nivel: 0,
-                dataCadastro: new Date().toLocaleDateString('pt-BR')
-            };
+           const novoAtleta = {
+    id: Date.now(),
+    nome,
+    posicao,
+    pe,
+    nascimento,
+    idade,
+    senha,
+    foto: fotoBase64.length > 100000 ? '' : fotoBase64, // limita foto a ~100KB
+    inscrito: false,
+    pagamentoStatus: 'pendente',
+    gols: 0,
+    assistencias: 0,
+    partidas: 0,
+    nivel: 0,
+    dataCadastro: new Date().toLocaleDateString('pt-BR')
+};
 
             // Salva com compressão
             Storage.salvarAtleta(novoAtleta, (sucesso, erro) => {
