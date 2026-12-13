@@ -123,8 +123,15 @@ function addAtleta(atleta) {
     };
     arr.push(novo);
     cacheSet('psg-atletas', arr);
-    if (DB) DB.collection(COL.atletas).doc(novo.id).set(novo);
     return novo;
+}
+
+function deleteAtleta(id) {
+    const arr = getAtletas().filter(a => String(a.id) !== String(id));
+    cacheSet('psg-atletas', arr);
+    // também limpa as notas desse atleta
+    const notas = getNotas().filter(n => String(n.atletaId) !== String(id));
+    cacheSet('psg-notas', notas);
 }
 
 // Alias compatível com auth.js (com callback)
