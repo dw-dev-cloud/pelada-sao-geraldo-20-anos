@@ -32,12 +32,20 @@ document.addEventListener('DOMContentLoaded', () => {
 // ➕ INSCRIÇÃO MANUAL + LISTA PRÓPRIA (admin)
 // ========================================
 (function(){
-  const tabela = document.getElementById('tabelaInscritos');
-  const containerLista = tabela ? tabela.closest('.tab-content') : null;
-  if (!containerLista) return;
+ 
+ console.log('CRIANDO BARRA');   
 
-  // barra de botões
-  const barra = document.createElement('div');
+ const tabela = document.getElementById('tabelaInscritos');
+ const containerLista = tabela ? tabela.closest('.tab-content') : null;
+
+ if (!containerLista) return;
+
+ // já existe? não cria de novo
+ if (document.getElementById('btnAvulso')) return;
+
+ const barra = document.createElement('div');
+ barra.style.cssText =
+ 'display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;';
   barra.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;';
   barra.innerHTML = `
     <button id="btnAvulso" style="background:var(--destaque);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">➕ Adicionar Atleta (sem app)</button>
