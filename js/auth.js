@@ -1,105 +1,63 @@
 // ========================================
-// 🔐 AUTH — Login e Cadastro (com compressão de imagem)
+// 🔐 AUTH — Login e Cadastro (VERSÃO LIMPA)
+// PSG Pelada São Geraldo
 // ========================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 👁️ OLHO — mostra/esconde a senha do login
-// 👁️ OLHO DA SENHA — versão blindada (dentro do campo)
-function adicionarOlho(inputId) {
-    const inp = document.getElementById(inputId);
-    if (!inp || inp.dataset.olho) return;
-    inp.dataset.olho = '1';
+    const loginForm = document.getElementById('loginForm');
+    const cadastroForm = document.getElementById('cadastroForm');
+    const linkCadastro = document.getElementById('linkCadastro');
+    const linkLogin = document.getElementById('linkLogin');
+    const loginBox = document.querySelector('.login-box');
+    const cadastroBox = document.getElementById('cadastroBox');
 
-    // wrapper com position relative e altura = altura do input
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative;width:100%;display:block;';
-    inp.parentNode.insertBefore(wrap, inp);
-    wrap.appendChild(inp);
-
-    // input ocupa o wrap e ganha espaço à direita pro olho
-    inp.style.boxSizing = 'border-box';
-    inp.style.paddingRight = '44px';
-
-    // botão do olho
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = '👁️';
-    btn.title = 'Mostrar senha';
-    btn.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.25em;line-height:1;padding:4px;z-index:5;';
-    wrap.appendChild(btn);
-
-    btn.addEventListener('click', () => {
-        const visivel = inp.type === 'text';
-        inp.type = visivel ? 'password' : 'text';
-        btn.textContent = visivel ? '👁️' : '🙈';
-        btn.title = visivel ? 'Mostrar senha' : 'Esconder senha';
-    });
-}
-
-adicionarOlho('loginSenha');   // campo de senha do login
-adicionarOlho('cadSenha');     // campo de senha do cadastro (se existir)
-
-    // === CÁLCULO AUTOMÁTICO DE IDADE ===
-    const inputNascimento = document.getElementById('cadNascimento');
-    const divIdade = document.getElementById('idadeCalculada');
-
-    if (inputNascimento && divIdade) {
-        inputNascimento.addEventListener('change', () => {
-            const dataNasc = new Date(inputNascimento.value);
-            const hoje = new Date();
-            let idade = hoje.getFullYear() - dataNasc.getFullYear();
-            const mes = hoje.getMonth() - dataNasc.getMonth();
-            if (mes < 0 || (mes === 0 && hoje.getDate() < dataNasc.getDate())) idade--;
-
-            if (idade >= 10 && idade <= 99) {
-                divIdade.style.display = 'block';
-                divIdade.className = 'idade-info';
-                divIdade.innerHTML = `🎂 Idade calculada: <span>${idade} anos</span>`;
-            } else if (idade < 10 && idade > 0) {
-                divIdade.style.display = 'block';
-                divIdade.className = 'idade-info erro';
-                divIdade.innerHTML = `⚠️ Idade mínima: <span>10 anos</span>`;
-            } else if (idade <= 0) {
-                divIdade.style.display = 'block';
-                divIdade.className = 'idade-info erro';
-                divIdade.innerHTML = `⚠️ Data inválida`;
-            } else {
-                divIdade.style.display = 'none';
-            }
+    // === TOGGLE LOGIN/CADASTRO ===
+    if (linkCadastro) {
+        linkCadastro.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (loginBox) loginBox.style.display = 'none';
+            if (cadastroBox) cadastroBox.style.display = 'block';
         });
     }
 
-    // === PREVIEW DA FOTO (com compressão) ===
-    const fotoPreview = document.getElementById('fotoPreview');
-    let fotoBase64 = '';
-
-    function carregarFoto(input) {
-        if (!input) return;
-        input.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                // Limita tamanho do arquivo antes de processar (max 5MB)
-                if (file.size > 5 * 1024 * 1024) {
-                    alert('⚠️ Imagem muito grande! Máximo 5MB.');
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    fotoBase64 = event.target.result;
-                    fotoPreview.innerHTML = `<img src="${fotoBase64}" alt="Preview">`;
-                };
-                reader.readAsDataURL(file);
-            }
+    if (linkLogin) {
+        linkLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (cadastroBox) cadastroBox.style.display = 'none';
+            if (loginBox) loginBox.style.display = 'block';
         });
     }
 
-    const inputCamera = document.getElementById('cadFotoCamera');
-    const inputGaleria = document.getElementById('cadFotoGaleria');
-    const inputFotoUnico = document.getElementById('cadFoto');
+    // === OLHO DA SENHA ===
+    function adicionarOlho(inputId) {
+        const inp = document.getElementById(inputId);
+        if (!inp || inp.dataset.olho) return;
+        inp.dataset.olho = '1';
 
-    if (inputCamera) carregarFoto(inputCamera);
-    if (inputGaleria) carregarFoto(inputGaleria);
-    if (inputFotoUnico) carregarFoto(inputFotoUnico);
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:relative;width:100%;display:block;';
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+
+        inp.style.boxSizing = 'border-box';
+        inp.style.paddingRight = '44px';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '👁️';
+        btn.title = 'Mostrar senha';
+        btn.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.25em;line-height:1;padding:4px;z-index:5;';
+        wrap.appendChild(btn);
+
+        btn.addEventListener('click', () => {
+            const visivel = inp.type === 'text';
+            inp.type = visivel ? 'password' : 'text';
+            btn.textContent = visivel ? '👁️' : '🙈';
+        });
+    }
+
+    adicionarOlho('loginSenha');
+    adicionarOlho('cadSenha');
 
     // === LOGIN ===
     if (loginForm) {
@@ -111,6 +69,10 @@ adicionarOlho('cadSenha');     // campo de senha do cadastro (se existir)
 
             if (perfil === 'admin') {
                 const admin = Storage.getAdmin();
+                if (!admin) {
+                    alert('⚠️ Nenhum administrador cadastrado!');
+                    return;
+                }
                 if (nome === admin.nome && senha === admin.senha) {
                     Storage.setUsuarioLogado({ nome: admin.nome, perfil: 'admin' });
                     alert(`Bem-vindo, ${admin.nome}! 👑`);
@@ -134,7 +96,7 @@ adicionarOlho('cadSenha');     // campo de senha do cadastro (se existir)
         });
     }
 
-    // === CADASTRO DE ATLETA (com compressão) ===
+    // === CADASTRO DE ATLETA (SEM FOTO POR ENQUANTO) ===
     if (cadastroForm) {
         cadastroForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -167,38 +129,31 @@ adicionarOlho('cadSenha');     // campo de senha do cadastro (se existir)
                 return;
             }
 
-           const novoAtleta = {
-    id: Date.now(),
-    nome,
-    posicao,
-    pe,
-    nascimento,
-    idade,
-    senha,
-    foto: fotoBase64.length > 100000 ? '' : fotoBase64, // limita foto a ~100KB
-    inscrito: false,
-    pagamentoStatus: 'pendente',
-    gols: 0,
-    assistencias: 0,
-    partidas: 0,
-    nivel: 0,
-    dataCadastro: new Date().toLocaleDateString('pt-BR')
-};
+            const novoAtleta = {
+                nome,
+                posicao,
+                pe,
+                nascimento,
+                idade,
+                senha,
+                inscrito: false,
+                pagamentoStatus: 'pendente',
+                gols: 0,
+                assistencias: 0,
+                partidas: 0,
+                nivel: 0,
+                dataCadastro: new Date().toLocaleDateString('pt-BR')
+            };
 
-            // Salva com compressão
-            Storage.salvarAtleta(novoAtleta, (sucesso, erro) => {
-                if (sucesso) {
-                    alert(`✅ ${nome} cadastrado!\n⚽ ${posicao} | 🦶 ${pe} | 🎂 ${idade} anos`);
-                    cadastroBox.style.display = 'none';
-                    loginBox.style.display = 'block';
-                    cadastroForm.reset();
-                    if (divIdade) divIdade.style.display = 'none';
-                    fotoBase64 = '';
-                    if (fotoPreview) fotoPreview.innerHTML = '📷 Tirar foto ou escolher da galeria';
-                } else {
-                    alert(`❌ Erro ao cadastrar: ${erro || 'Tente sem foto.'}`);
-                }
-            });
+            try {
+                Storage.addAtleta(novoAtleta);
+                alert(`✅ ${nome} cadastrado!\n⚽ ${posicao} | 🦶 ${pe} | 🎂 ${idade} anos`);
+                cadastroBox.style.display = 'none';
+                loginBox.style.display = 'block';
+                cadastroForm.reset();
+            } catch (err) {
+                alert(`❌ Erro ao cadastrar: ${err.message}`);
+            }
         });
     }
 });
