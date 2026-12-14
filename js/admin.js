@@ -520,6 +520,7 @@ function renderPainel(id) {
     atletaSelecionado = a;
     painelGestao.style.display = 'block';
     painelGestao.innerHTML = `
+    
         <div style="background:var(--card-bg);padding:20px;border-radius:12px;border:2px solid var(--destaque);">
             <h4 style="color:var(--destaque);margin-bottom:15px;">✏️ Editar: ${a.nome}</h4>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;">
@@ -546,6 +547,11 @@ function renderPainel(id) {
                 <button id="editExcluir" style="background:#f44336;color:#fff;border:none;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">🗑️ Excluir</button>
             </div>
         </div>`;
+       const nivelEl = document.getElementById('editNivel');
+const nivelValEl = document.getElementById('editNivelVal');
+if (nivelEl && nivelValEl) {
+    nivelEl.addEventListener('input', e => nivelValEl.textContent = `${e.target.value}⭐`);
+} 
 
     // IMC ao vivo
     const pesoEl = document.getElementById('editPeso');
