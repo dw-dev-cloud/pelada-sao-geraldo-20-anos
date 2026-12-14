@@ -470,110 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ========================================
-    // 🔐 GESTÃO DE CONTA (editar senha do admin)
-    // ========================================
-    const painelConta = document.createElement('div');
-    painelConta.className = 'tab-content';
-    painelConta.id = 'tab-conta';
-    painelConta.innerHTML = `
-        <h3 style="color:var(--destaque);margin-bottom:20px;">🔐 Gestão de Conta</h3>
-        <div style="background:var(--card-bg);padding:20px;border-radius:12px;max-width:500px;">
-            <div style="margin-bottom:15px;">
-                <label style="font-weight:bold;color:var(--texto);display:block;margin-bottom:8px;">👤 Nome do Administrador</label>
-                <input type="text" id="adminNomeEdit" readonly
-                       style="width:100%;padding:12px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);font-size:1em;color:#888;">
-            </div>
-            <div style="margin-bottom:15px;">
-                <label style="font-weight:bold;color:var(--texto);display:block;margin-bottom:8px;">🔑 Nova Senha</label>
-                <div style="position:relative;">
-                    <input type="password" id="adminNovaSenha" placeholder="Digite a nova senha (mín. 4 caracteres)"
-                           style="width:100%;padding:12px;padding-right:44px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);font-size:1em;">
-                    <button type="button" id="olhoNovaSenha"
-                            style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.25em;">👁️</button>
-                </div>
-            </div>
-            <div style="margin-bottom:20px;">
-                <label style="font-weight:bold;color:var(--texto);display:block;margin-bottom:8px;">🔑 Confirmar Nova Senha</label>
-                <div style="position:relative;">
-                    <input type="password" id="adminConfirmaSenha" placeholder="Repita a nova senha"
-                           style="width:100%;padding:12px;padding-right:44px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);font-size:1em;">
-                    <button type="button" id="olhoConfirmaSenha"
-                            style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.25em;">👁️</button>
-                </div>
-            </div>
-            <button id="btnSalvarSenha"
-                    style="background:var(--destaque);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-size:1em;font-weight:bold;cursor:pointer;">
-                💾 Salvar Nova Senha
-            </button>
-        </div>
-    `;
-    const tabGestao = document.getElementById('tab-gestao');
-    if (tabGestao) tabGestao.parentNode.insertBefore(painelConta, tabGestao);
-
-    if (!document.getElementById('btn-tab-conta')) {
-        const btnConta = document.createElement('button');
-        btnConta.id = 'btn-tab-conta';
-        btnConta.className = 'tab-btn';
-        btnConta.setAttribute('data-tab', 'conta');
-        btnConta.innerHTML = '🔐 CONTA';
-        btnConta.style.cssText = 'background:var(--card-bg);color:var(--texto);border:2px solid var(--input-border);padding:12px 20px;border-radius:8px;font-size:1em;cursor:pointer;font-weight:bold;';
-        const btnGestao = [...document.querySelectorAll('.tab-btn')].find(b => b.getAttribute('data-tab') === 'gestao');
-        if (btnGestao) {
-            btnGestao.parentNode.insertBefore(btnConta, btnGestao.nextSibling);
-        } else {
-            const container = document.querySelector('.tab-buttons') || document.querySelector('button[data-tab="config"]')?.parentElement;
-            if (container) container.appendChild(btnConta);
-        }
-    }
-
-    const btnTabConta = document.getElementById('btn-tab-conta');
-    if (btnTabConta) {
-        btnTabConta.addEventListener('click', () => {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            btnTabConta.classList.add('active');
-            painelConta.classList.add('active');
-            carregarDadosConta();
-        });
-    }
-
-    function carregarDadosConta() {
-        const admin = Storage.getAdmin();
-        const nomeInput = document.getElementById('adminNomeEdit');
-        if (nomeInput && admin) nomeInput.value = admin.nome || '—';
-    }
-
-    ['olhoNovaSenha', 'olhoConfirmaSenha'].forEach(id => {
-        const btn = document.getElementById(id);
-        const inputId = id === 'olhoNovaSenha' ? 'adminNovaSenha' : 'adminConfirmaSenha';
-        const input = document.getElementById(inputId);
-        if (btn && input) {
-            btn.addEventListener('click', () => {
-                const visivel = input.type === 'text';
-                input.type = visivel ? 'password' : 'text';
-                btn.textContent = visivel ? '👁️' : '🙈';
-            });
-        }
-    });
-
-    const btnSalvarSenha = document.getElementById('btnSalvarSenha');
-    if (btnSalvarSenha) {
-        btnSalvarSenha.addEventListener('click', () => {
-            const nova = document.getElementById('adminNovaSenha').value.trim();
-            const confirma = document.getElementById('adminConfirmaSenha').value.trim();
-            const admin = Storage.getAdmin();
-            if (!admin) { alert('⚠️ Nenhum admin cadastrado!'); return; }
-            if (nova.length < 4) { alert('⚠️ Senha deve ter pelo menos 4 caracteres!'); return; }
-            if (nova !== confirma) { alert('⚠️ As senhas não conferem!'); return; }
-            Storage.setAdmin({ ...admin, senha: nova });
-            document.getElementById('adminNovaSenha').value = '';
-            document.getElementById('adminConfirmaSenha').value = '';
-            alert('✅ Senha alterada com sucesso!');
-        });
-    }
-
- // ========================================
+// ========================================
 // ABA: GESTÃO DE ATLETAS  (add / editar / excluir / resetar)
 // ========================================
 const selectAtletaGestao = document.getElementById('selectAtletaGestao');
@@ -582,6 +479,20 @@ let atletaSelecionado = null;
 
 const POSICOES = ['GOL','ZAG','MEI','ATA','Ponta Esquerda','Ponta Direita','—'];
 const PES = [['D','Pé Direito'],['E','Pé Esquerdo'],['A','Ambidestro']];
+
+// ✅ calcula IMC a partir de kg e cm
+function calcIMC(peso, altura){
+    if(!peso || !altura) return 0;
+    const m = altura / 100;
+    return Math.round((peso / (m*m)) * 10) / 10;
+}
+function imcInfo(imc){
+    if(!imc) return {txt:'—', cor:'#888'};
+    if(imc < 18.5) return {txt:'Abaixo', cor:'#FFD700'};
+    if(imc <= 24.9) return {txt:'Normal', cor:'#2e7d32'};
+    if(imc <= 29.9) return {txt:'Sobrepeso', cor:'#FF9800'};
+    return {txt:'Obeso', cor:'#f44336'};
+}
 
 function preencherSelectAtletas() {
     if (!selectAtletaGestao) return;
@@ -594,19 +505,19 @@ function preencherSelectAtletas() {
     });
 }
 
-// ✅ Barra de NOVO atleta — criada DEPOIS do select
+// Barra de NOVO atleta
 if (selectAtletaGestao && !document.getElementById('gAdd')) {
     const barra = document.createElement('div');
-    barra.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:15px 0;align-items:center;';
+    barra.style.cssText = 'display:flex;gap:10px;flex-wrap:nowrap;margin:15px 0;align-items:center;';
     barra.innerHTML = `
-        <input id="gNome" placeholder="Nome do atleta" style="flex:1;min-width:140px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
-        <select id="gPos" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+        <input id="gNome" placeholder="Nome do atleta" style="flex:2;min-width:150px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+        <select id="gPos" style="flex:1;min-width:100px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
             ${POSICOES.map(p=>`<option>${p}</option>`).join('')}
         </select>
-        <select id="gPe" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+        <select id="gPe" style="flex:1;min-width:100px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
             ${PES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
         </select>
-        <button id="gAdd" style="background:var(--destaque);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">➕ Adicionar</button>`;
+        <button id="gAdd" style="background:var(--destaque);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;white-space:nowrap;">➕ Adicionar</button>`;
     selectAtletaGestao.parentNode.insertBefore(barra, selectAtletaGestao.nextSibling);
 
     document.getElementById('gAdd').addEventListener('click', () => {
@@ -617,6 +528,7 @@ if (selectAtletaGestao && !document.getElementById('gAdd')) {
             posicao: document.getElementById('gPos').value,
             pe: document.getElementById('gPe').value,
             nivel: 0, gols: 0, assistencias: 0, partidas: 0,
+            peso: 0, altura: 0, imc: 0,
             inscrito: false, pagamentoStatus: 'pendente'
         });
         document.getElementById('gNome').value = '';
@@ -625,6 +537,7 @@ if (selectAtletaGestao && !document.getElementById('gAdd')) {
     });
 }
 
+// Painel de edição
 if (selectAtletaGestao) {
     selectAtletaGestao.addEventListener('change', (e) => {
         const id = parseInt(e.target.value);
@@ -633,57 +546,90 @@ if (selectAtletaGestao) {
         if (!atletaSelecionado) return;
         painelGestao.style.display = 'block';
         painelGestao.innerHTML = `
-            <div style="background:var(--card-bg);padding:16px;border-radius:12px;margin-bottom:15px;">
-                <h4 style="color:var(--destaque);margin-bottom:12px;">✏️ Editar dados</h4>
-                <label style="display:block;margin-bottom:4px;font-weight:bold;">Nome</label>
-                <input id="editNome" value="${atletaSelecionado.nome}" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);margin-bottom:10px;">
-                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-                    <div style="flex:1;min-width:120px;">
-                        <label style="display:block;margin-bottom:4px;font-weight:bold;">Posição</label>
+            <div style="background:var(--card-bg);padding:20px;border-radius:12px;margin-top:20px;">
+                <h4 style="color:var(--destaque);margin-bottom:15px;">✏️ Editar: ${atletaSelecionado.nome}</h4>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;">
+                    <div>
+                        <label style="display:block;margin-bottom:5px;font-weight:bold;">Nome</label>
+                        <input id="editNome" value="${atletaSelecionado.nome}" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                    </div>
+                    <div>
+                        <label style="display:block;margin-bottom:5px;font-weight:bold;">Posição</label>
                         <select id="editPos" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
                             ${POSICOES.map(p=>`<option ${p===atletaSelecionado.posicao?'selected':''}>${p}</option>`).join('')}
                         </select>
                     </div>
-                    <div style="flex:1;min-width:120px;">
-                        <label style="display:block;margin-bottom:4px;font-weight:bold;">Pé</label>
+                    <div>
+                        <label style="display:block;margin-bottom:5px;font-weight:bold;">Pé</label>
                         <select id="editPe" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
                             ${PES.map(([v,l])=>`<option value="${v}" ${v===atletaSelecionado.pe?'selected':''}>${l}</option>`).join('')}
                         </select>
                     </div>
+                    <div>
+                        <label style="display:block;margin-bottom:5px;font-weight:bold;">Nível: <span id="editNivelVal">${atletaSelecionado.nivel||0}⭐</span></label>
+                        <input type="range" id="editNivel" min="0" max="10" value="${atletaSelecionado.nivel||0}" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="display:block;margin-bottom:5px;font-weight:bold;">Peso (kg)</label>
+                        <input id="editPeso" type="number" min="0" step="0.1" value="${atletaSelecionado.peso||''}" placeholder="ex: 75" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                    </div>
+                    <div>
+                        <label style="display:block;margin-bottom:5px;font-weight:bold;">Altura (cm)</label>
+                        <input id="editAltura" type="number" min="0" step="1" value="${atletaSelecionado.altura||''}" placeholder="ex: 175" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                    </div>
+                    <div style="grid-column:1/3;">
+                        <label style="display:block;margin-bottom:5px;font-weight:bold;">IMC (automático)</label>
+                        <div id="editIMC" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:#888;font-weight:bold;">—</div>
+                    </div>
                 </div>
-                <label style="display:block;margin-bottom:4px;font-weight:bold;">Nível: <span id="editNivelVal">${atletaSelecionado.nivel||0}⭐</span></label>
-                <input type="range" id="editNivel" min="0" max="10" value="${atletaSelecionado.nivel||0}" style="width:100%;margin-bottom:12px;">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button id="editSalvar" style="background:var(--destaque);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">💾 Salvar</button>
-                    <button id="editReset" style="background:#FFD700;color:#000;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">🔄 Resetar stats</button>
-                    <button id="editExcluir" style="background:#f44336;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">🗑️ Excluir</button>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button id="editSalvar" style="background:var(--destaque);color:#fff;border:none;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">💾 Salvar</button>
+                    <button id="editReset" style="background:#FFD700;color:#000;border:none;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">🔄 Resetar stats</button>
+                    <button id="editExcluir" style="background:#f44336;color:#fff;border:none;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">🗑️ Excluir</button>
                 </div>
             </div>
-            <div style="background:var(--card-bg);padding:16px;border-radius:12px;margin-bottom:15px;">
-                <h4 style="color:var(--destaque);margin-bottom:12px;">📝 Registrar evento</h4>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                    <select id="tipoEvento" style="flex:1;min-width:120px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+            <div style="background:var(--card-bg);padding:20px;border-radius:12px;margin-top:20px;">
+                <h4 style="color:var(--destaque);margin-bottom:15px;">📝 Registrar evento</h4>
+                <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:10px;">
+                    <select id="tipoEvento" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
                         ${Object.entries(Storage.TIPOS_EVENTO||{}).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
                     </select>
-                    <input id="quantidadeEvento" type="number" min="1" value="1" style="width:70px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
-                    <input id="rodadaEvento" placeholder="Rodada" style="flex:1;min-width:100px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                    <input id="quantidadeEvento" type="number" min="1" value="1" placeholder="Qtd" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                    <input id="rodadaEvento" placeholder="Rodada" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
                 </div>
-                <input id="descricaoEvento" placeholder="Descrição (opcional)" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);margin-bottom:10px;">
-                <button id="btnRegistrarEvento" style="background:#1565c0;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">➕ Registrar</button>
+                <input id="descricaoEvento" placeholder="Descrição (opcional)" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);margin-bottom:15px;">
+                <button id="btnRegistrarEvento" style="background:#1565c0;color:#fff;border:none;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">➕ Registrar</button>
             </div>
-            <div id="historicoAtleta"></div>`;
+            <div id="historicoAtleta" style="margin-top:20px;"></div>`;
 
         const nivel = document.getElementById('editNivel');
         nivel.addEventListener('input', e => document.getElementById('editNivelVal').textContent = `${e.target.value}⭐`);
 
+        // ✅ IMC ao vivo
+        const pesoEl = document.getElementById('editPeso');
+        const altEl = document.getElementById('editAltura');
+        const imcEl = document.getElementById('editIMC');
+        function atualizaIMC(){
+            const imc = calcIMC(parseFloat(pesoEl.value), parseFloat(altEl.value));
+            const info = imcInfo(imc);
+            imcEl.textContent = imc ? `${imc} (${info.txt})` : '—';
+            imcEl.style.color = info.cor;
+        }
+        pesoEl.addEventListener('input', atualizaIMC);
+        altEl.addEventListener('input', atualizaIMC);
+        atualizaIMC();
+
         document.getElementById('editSalvar').addEventListener('click', () => {
             const nome = document.getElementById('editNome').value.trim();
             if (!nome) { alert('⚠️ Nome não pode ficar vazio!'); return; }
+            const peso = parseFloat(pesoEl.value) || 0;
+            const altura = parseFloat(altEl.value) || 0;
             Storage.atualizarAtleta(atletaSelecionado.id, {
                 nome,
                 posicao: document.getElementById('editPos').value,
                 pe: document.getElementById('editPe').value,
-                nivel: parseInt(nivel.value)
+                nivel: parseInt(nivel.value),
+                peso, altura, imc: calcIMC(peso, altura)
             });
             alert('✅ Dados atualizados!');
             preencherSelectAtletas();
