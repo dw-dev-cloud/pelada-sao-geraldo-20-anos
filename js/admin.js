@@ -608,25 +608,49 @@ if (nivelEl && nivelValEl) {
 }
 
 // Barra de novo atleta
+if (selectAtletaGestao && !document.getElementById('gAdd')) {// Barra de NOVO atleta (agora com peso/altura/IMC)
 if (selectAtletaGestao && !document.getElementById('gAdd')) {
     const barra = document.createElement('div');
-    barra.style.cssText = 'display:flex;gap:10px;flex-wrap:nowrap;margin:15px 0;align-items:center;';
+    barra.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;align-items:center;';
     barra.innerHTML = `
         <input id="gNome" placeholder="Nome do atleta" style="flex:2;min-width:150px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
         <select id="gPos" style="flex:1;min-width:100px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
             ${POSICOES.map(p=>`<option>${p}</option>`).join('')}</select>
         <select id="gPe" style="flex:1;min-width:100px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
             ${PES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+        <input id="gPeso" type="number" min="0" step="0.1" placeholder="Peso (kg)" style="flex:1;min-width:90px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+        <input id="gAltura" type="number" min="0" step="1" placeholder="Altura (cm)" style="flex:1;min-width:90px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+        <span id="gIMC" style="color:#888;font-weight:bold;min-width:130px;">IMC: —</span>
         <button id="gAdd" style="background:var(--destaque);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;white-space:nowrap;">➕ Adicionar</button>`;
     selectAtletaGestao.parentNode.appendChild(barra);
+
+    // ✅ IMC ao vivo já na criação
+    const gp = document.getElementById('gPeso');
+    const ga = document.getElementById('gAltura');
+    const gi = document.getElementById('gIMC');
+    function atualizaIMCCriacao(){
+        const imc = calcIMC(parseFloat(gp.value), parseFloat(ga.value));
+        const info = imcInfo(imc);
+        gi.textContent = imc ? `IMC: ${imc} (${info.txt})` : 'IMC: —';
+        gi.style.color = info.cor;
+    }
+    gp.addEventListener('input', atualizaIMCCriacao);
+    ga.addEventListener('input', atualizaIMCCriacao);
 
     document.getElementById('gAdd').addEventListener('click', () => {
         const nome = document.getElementById('gNome').value.trim();
         if (!nome) { alert('⚠️ Digite o nome!'); return; }
-        Storage.addAtleta({ nome, posicao: document.getElementById('gPos').value,
-            pe: document.getElementById('gPe').value, nivel:0, gols:0, assistencias:0, partidas:0,
-            peso:0, altura:0, imc:0, inscrito:false, pagamentoStatus:'pendente' });
-        document.getElementById('gNome').value = '';
+        const peso = parseFloat(gp.value) || 0;
+        const altura = parseFloat(ga.value) || 0;
+        Storage.addAtleta({
+            nome, posicao: document.getElementById('gPos').value,
+            pe: document.getElementById('gPe').value,
+            nivel:0, gols:0, assistencias:0, partidas:0,
+            peso, altura, imc: calcIMC(peso, altura),
+            inscrito:false, pagamentoStatus:'pendente'
+        });
+        document.getElementById('gNome').value=''; gp.value=''; ga.value='';
+        gi.textContent='IMC: —'; gi.style.color='#888';
         alert('✅ Atleta cadastrado!');
         preencherSelectAtletas();
     });

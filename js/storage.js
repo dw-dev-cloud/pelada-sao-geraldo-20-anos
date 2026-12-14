@@ -118,7 +118,7 @@ function addAtleta(atleta) {
         id: uid(),
         presencas: 0, gols: 0, assistencias: 0, pontos: 0,
         nivel: 0, partidas: 0,
-        peso: 0, altura: 0, imc: 0,  
+        peso: 0, altura: 0, imc: 0,
         inscrito: false, pagamentoStatus: 'pendente',
         ...atleta
     };
