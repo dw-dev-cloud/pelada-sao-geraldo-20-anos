@@ -629,7 +629,7 @@ if (selectAtletaGestao && !document.getElementById('gAdd')) {
 // Change do select
 if (selectAtletaGestao) {
     selectAtletaGestao.addEventListener('change', (e) => {
-        const id = parseInt(e.target.value);
+        const id = e.target.value;
         console.log('🔄 select mudou, id:', id);
         if (!id) { painelGestao.innerHTML=''; painelGestao.style.display='none'; atletaSelecionado=null; return; }
         renderPainel(id);
