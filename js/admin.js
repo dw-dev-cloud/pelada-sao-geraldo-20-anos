@@ -573,61 +573,142 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ========================================
-    // ABA: GESTÃO DE ATLETAS
-    // ========================================
-    const selectAtletaGestao = document.getElementById('selectAtletaGestao');
-    const painelGestao = document.getElementById('painelGestao');
-    const sliderNivelGestao = document.getElementById('sliderNivelGestao');
-    const valorNivelGestao = document.getElementById('valorNivelGestao');
-    const btnSalvarNivel = document.getElementById('btnSalvarNivel');
-    const btnRegistrarEvento = document.getElementById('btnRegistrarEvento');
-    const historicoAtleta = document.getElementById('historicoAtleta');
+ // ========================================
+// ABA: GESTÃO DE ATLETAS  (add / editar / excluir / resetar)
+// ========================================
+const selectAtletaGestao = document.getElementById('selectAtletaGestao');
+const painelGestao = document.getElementById('painelGestao');
+let atletaSelecionado = null;
 
-    let atletaSelecionado = null;
+const POSICOES = ['GOL','ZAG','MEI','ATA','Ponta Esquerda','Ponta Direita','—'];
+const PES = [['D','Pé Direito'],['E','Pé Esquerdo'],['A','Ambidestro']];
 
-    function preencherSelectAtletas() {
-        if (!selectAtletaGestao) return;
-        selectAtletaGestao.innerHTML = '<option value="">Selecione um atleta</option>';
-        Storage.getAtletas().forEach(a => {
-            const opt = document.createElement('option');
-            opt.value = a.id;
-            opt.textContent = `${a.nome} (${a.posicao}) - ${a.nivel||0}⭐`;
-            selectAtletaGestao.appendChild(opt);
+function preencherSelectAtletas() {
+    if (!selectAtletaGestao) return;
+    selectAtletaGestao.innerHTML = '<option value="">Selecione um atleta</option>';
+    Storage.getAtletas().forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = `${a.nome} (${a.posicao}) - ${a.nivel||0}⭐`;
+        selectAtletaGestao.appendChild(opt);
+    });
+}
+
+// ✅ Barra de NOVO atleta — criada DEPOIS do select
+if (selectAtletaGestao && !document.getElementById('gAdd')) {
+    const barra = document.createElement('div');
+    barra.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:15px 0;align-items:center;';
+    barra.innerHTML = `
+        <input id="gNome" placeholder="Nome do atleta" style="flex:1;min-width:140px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+        <select id="gPos" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+            ${POSICOES.map(p=>`<option>${p}</option>`).join('')}
+        </select>
+        <select id="gPe" style="padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+            ${PES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
+        </select>
+        <button id="gAdd" style="background:var(--destaque);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">➕ Adicionar</button>`;
+    selectAtletaGestao.parentNode.insertBefore(barra, selectAtletaGestao.nextSibling);
+
+    document.getElementById('gAdd').addEventListener('click', () => {
+        const nome = document.getElementById('gNome').value.trim();
+        if (!nome) { alert('⚠️ Digite o nome!'); return; }
+        Storage.addAtleta({
+            nome,
+            posicao: document.getElementById('gPos').value,
+            pe: document.getElementById('gPe').value,
+            nivel: 0, gols: 0, assistencias: 0, partidas: 0,
+            inscrito: false, pagamentoStatus: 'pendente'
         });
-    }
+        document.getElementById('gNome').value = '';
+        alert('✅ Atleta cadastrado!');
+        preencherSelectAtletas();
+    });
+}
 
-    if (selectAtletaGestao) {
-        selectAtletaGestao.addEventListener('change', (e) => {
-            const id = parseInt(e.target.value);
-            if (!id) { painelGestao.style.display = 'none'; atletaSelecionado = null; return; }
-            atletaSelecionado = Storage.getAtletas().find(a => a.id === id);
-            if (atletaSelecionado) {
-                painelGestao.style.display = 'block';
-                sliderNivelGestao.value = atletaSelecionado.nivel || 0;
-                valorNivelGestao.textContent = `${atletaSelecionado.nivel||0}⭐`;
-                renderizarHistorico();
-            }
-        });
-    }
+if (selectAtletaGestao) {
+    selectAtletaGestao.addEventListener('change', (e) => {
+        const id = parseInt(e.target.value);
+        if (!id) { painelGestao.style.display = 'none'; painelGestao.innerHTML = ''; atletaSelecionado = null; return; }
+        atletaSelecionado = Storage.getAtletas().find(a => a.id === id);
+        if (!atletaSelecionado) return;
+        painelGestao.style.display = 'block';
+        painelGestao.innerHTML = `
+            <div style="background:var(--card-bg);padding:16px;border-radius:12px;margin-bottom:15px;">
+                <h4 style="color:var(--destaque);margin-bottom:12px;">✏️ Editar dados</h4>
+                <label style="display:block;margin-bottom:4px;font-weight:bold;">Nome</label>
+                <input id="editNome" value="${atletaSelecionado.nome}" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);margin-bottom:10px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <div style="flex:1;min-width:120px;">
+                        <label style="display:block;margin-bottom:4px;font-weight:bold;">Posição</label>
+                        <select id="editPos" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                            ${POSICOES.map(p=>`<option ${p===atletaSelecionado.posicao?'selected':''}>${p}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div style="flex:1;min-width:120px;">
+                        <label style="display:block;margin-bottom:4px;font-weight:bold;">Pé</label>
+                        <select id="editPe" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                            ${PES.map(([v,l])=>`<option value="${v}" ${v===atletaSelecionado.pe?'selected':''}>${l}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <label style="display:block;margin-bottom:4px;font-weight:bold;">Nível: <span id="editNivelVal">${atletaSelecionado.nivel||0}⭐</span></label>
+                <input type="range" id="editNivel" min="0" max="10" value="${atletaSelecionado.nivel||0}" style="width:100%;margin-bottom:12px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button id="editSalvar" style="background:var(--destaque);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">💾 Salvar</button>
+                    <button id="editReset" style="background:#FFD700;color:#000;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">🔄 Resetar stats</button>
+                    <button id="editExcluir" style="background:#f44336;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">🗑️ Excluir</button>
+                </div>
+            </div>
+            <div style="background:var(--card-bg);padding:16px;border-radius:12px;margin-bottom:15px;">
+                <h4 style="color:var(--destaque);margin-bottom:12px;">📝 Registrar evento</h4>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <select id="tipoEvento" style="flex:1;min-width:120px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                        ${Object.entries(Storage.TIPOS_EVENTO||{}).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
+                    </select>
+                    <input id="quantidadeEvento" type="number" min="1" value="1" style="width:70px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                    <input id="rodadaEvento" placeholder="Rodada" style="flex:1;min-width:100px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
+                </div>
+                <input id="descricaoEvento" placeholder="Descrição (opcional)" style="width:100%;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);margin-bottom:10px;">
+                <button id="btnRegistrarEvento" style="background:#1565c0;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;">➕ Registrar</button>
+            </div>
+            <div id="historicoAtleta"></div>`;
 
-    if (btnSalvarNivel) {
-        btnSalvarNivel.addEventListener('click', () => {
-            if (!atletaSelecionado) return;
-            const n = parseInt(sliderNivelGestao.value);
-            Storage.atualizarNivelAtleta(atletaSelecionado.id, n);
-            atletaSelecionado.nivel = n;
-            alert(`✅ Nível: ${n}⭐`);
+        const nivel = document.getElementById('editNivel');
+        nivel.addEventListener('input', e => document.getElementById('editNivelVal').textContent = `${e.target.value}⭐`);
+
+        document.getElementById('editSalvar').addEventListener('click', () => {
+            const nome = document.getElementById('editNome').value.trim();
+            if (!nome) { alert('⚠️ Nome não pode ficar vazio!'); return; }
+            Storage.atualizarAtleta(atletaSelecionado.id, {
+                nome,
+                posicao: document.getElementById('editPos').value,
+                pe: document.getElementById('editPe').value,
+                nivel: parseInt(nivel.value)
+            });
+            alert('✅ Dados atualizados!');
             preencherSelectAtletas();
             selectAtletaGestao.value = atletaSelecionado.id;
+            selectAtletaGestao.dispatchEvent(new Event('change'));
         });
-    }
 
-    if (sliderNivelGestao) sliderNivelGestao.addEventListener('input', (e) => { valorNivelGestao.textContent = `${e.target.value}⭐`; });
+        document.getElementById('editReset').addEventListener('click', () => {
+            if (!confirm('Zerar gols, assistências, partidas e nível deste atleta?')) return;
+            Storage.atualizarAtleta(atletaSelecionado.id, { gols:0, assistencias:0, partidas:0, nivel:0 });
+            alert('🔄 Stats zerados!');
+            selectAtletaGestao.dispatchEvent(new Event('change'));
+        });
 
-    if (btnRegistrarEvento) {
-        btnRegistrarEvento.addEventListener('click', () => {
-            if (!atletaSelecionado) return;
+        document.getElementById('editExcluir').addEventListener('click', () => {
+            if (!confirm(`🗑️ Excluir DEFINITIVAMENTE "${atletaSelecionado.nome}"?`)) return;
+            Storage.deleteAtleta(atletaSelecionado.id);
+            alert('🗑️ Atleta excluído!');
+            painelGestao.style.display = 'none';
+            painelGestao.innerHTML = '';
+            atletaSelecionado = null;
+            preencherSelectAtletas();
+        });
+
+        document.getElementById('btnRegistrarEvento').addEventListener('click', () => {
             const tipo = document.getElementById('tipoEvento').value;
             const descricao = document.getElementById('descricaoEvento').value.trim();
             const rodada = document.getElementById('rodadaEvento').value.trim();
@@ -645,40 +726,44 @@ document.addEventListener('DOMContentLoaded', () => {
             preencherSelectAtletas();
             selectAtletaGestao.value = atletaSelecionado.id;
         });
-    }
 
-    function renderizarHistorico() {
-        if (!historicoAtleta || !atletaSelecionado) return;
-        const notas = Storage.getNotasDoAtleta(atletaSelecionado.id);
-        const premios = Storage.getPremiosDoAtleta(atletaSelecionado.id);
-        const atleta = Storage.getAtletas().find(a => a.id === atletaSelecionado.id);
-        if (notas.length === 0 && premios.length === 0) {
-            historicoAtleta.innerHTML = '<p style="color:#888;text-align:center;padding:20px;">Nenhum registro.</p>';
-            return;
-        }
-        let html = `<div style="margin-bottom:15px;padding:10px;background:var(--card-bg);border-radius:8px;"><p><strong>⚽ Gols:</strong> ${atleta.gols||0}</p><p><strong>🎯 Assistências:</strong> ${atleta.assistencias||0}</p><p><strong>📊 Partidas:</strong> ${atleta.partidas||0}</p></div>`;
-        if (notas.length > 0) {
-            html += '<h4 style="color:var(--texto);margin:15px 0 10px;">📝 Eventos</h4>';
-            [...notas].reverse().forEach(n => {
-                const tl = Storage.TIPOS_EVENTO[n.tipo] || n.tipo;
-                const cor = n.tipo==='SUSPENSAO'?'#f44336':n.tipo==='GOL'?'#2e7d32':'var(--destaque)';
-                html += `<div style="border-left:4px solid ${cor};padding:12px;margin-bottom:10px;background:var(--card-bg);border-radius:8px;"><div style="display:flex;justify-content:space-between;"><strong>${tl} ${n.quantidade>1?`x${n.quantidade}`:''}</strong><button class="btn-remover-nota" data-id="${n.id}" style="background:#f44336;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:0.8em;">✕</button></div>${n.descricao?`<p style="margin:5px 0;">${n.descricao}</p>`:''}<small style="color:#888;">📅 ${n.data}${n.rodada?` | 🏟️ ${n.rodada}`:''}</small></div>`;
-            });
-        }
-        if (premios.length > 0) {
-            html += '<h4 style="color:var(--texto);margin:15px 0 10px;">🏆 Prêmios</h4>';
-            [...premios].reverse().forEach(p => {
-                const tl = Storage.TIPOS_PREMIO[p.tipo] || p.tipo;
-                html += `<div style="border-left:4px solid var(--destaque);padding:12px;margin-bottom:10px;background:var(--card-bg);border-radius:8px;"><strong>${tl}</strong>${p.tituloPersonalizado?`<p style="margin:5px 0;color:var(--destaque);font-weight:bold;">"${p.tituloPersonalizado}"</p>`:''}<small style="color:#888;">📅 ${p.data}</small></div>`;
-            });
-        }
-        historicoAtleta.innerHTML = html;
-        document.querySelectorAll('.btn-remover-nota').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (confirm('Remover?')) { Storage.removerNota(parseInt(btn.getAttribute('data-id'))); renderizarHistorico(); }
-            });
+        renderizarHistorico();
+    });
+}
+
+function renderizarHistorico() {
+    const el = document.getElementById('historicoAtleta');
+    if (!el || !atletaSelecionado) return;
+    const notas = Storage.getNotasDoAtleta(atletaSelecionado.id);
+    const premios = Storage.getPremiosDoAtleta(atletaSelecionado.id);
+    const atleta = Storage.getAtletas().find(a => a.id === atletaSelecionado.id);
+    if (notas.length === 0 && premios.length === 0) {
+        el.innerHTML = '<p style="color:#888;text-align:center;padding:20px;">Nenhum registro.</p>';
+        return;
+    }
+    let html = `<div style="margin-bottom:15px;padding:10px;background:var(--card-bg);border-radius:8px;"><p><strong>⚽ Gols:</strong> ${atleta.gols||0}</p><p><strong>🎯 Assistências:</strong> ${atleta.assistencias||0}</p><p><strong>📊 Partidas:</strong> ${atleta.partidas||0}</p></div>`;
+    if (notas.length > 0) {
+        html += '<h4 style="color:var(--texto);margin:15px 0 10px;">📝 Eventos</h4>';
+        [...notas].reverse().forEach(n => {
+            const tl = Storage.TIPOS_EVENTO[n.tipo] || n.tipo;
+            const cor = n.tipo==='SUSPENSAO'?'#f44336':n.tipo==='GOL'?'#2e7d32':'var(--destaque)';
+            html += `<div style="border-left:4px solid ${cor};padding:12px;margin-bottom:10px;background:var(--card-bg);border-radius:8px;"><div style="display:flex;justify-content:space-between;"><strong>${tl} ${n.quantidade>1?`x${n.quantidade}`:''}</strong><button class="btn-remover-nota" data-id="${n.id}" style="background:#f44336;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:0.8em;">✕</button></div>${n.descricao?`<p style="margin:5px 0;">${n.descricao}</p>`:''}<small style="color:#888;">📅 ${n.data}${n.rodada?` | 🏟️ ${n.rodada}`:''}</small></div>`;
         });
     }
+    if (premios.length > 0) {
+        html += '<h4 style="color:var(--texto);margin:15px 0 10px;">🏆 Prêmios</h4>';
+        [...premios].reverse().forEach(p => {
+            const tl = Storage.TIPOS_PREMIO[p.tipo] || p.tipo;
+            html += `<div style="border-left:4px solid var(--destaque);padding:12px;margin-bottom:10px;background:var(--card-bg);border-radius:8px;"><strong>${tl}</strong>${p.tituloPersonalizado?`<p style="margin:5px 0;color:var(--destaque);font-weight:bold;">"${p.tituloPersonalizado}"</p>`:''}<small style="color:#888;">📅 ${p.data}</small></div>`;
+        });
+    }
+    el.innerHTML = html;
+    el.querySelectorAll('.btn-remover-nota').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (confirm('Remover?')) { Storage.removerNota(parseInt(btn.getAttribute('data-id'))); renderizarHistorico(); }
+        });
+    });
+}
 
     // ========================================
     // ABA: CONFIGURAÇÕES (PIX)
