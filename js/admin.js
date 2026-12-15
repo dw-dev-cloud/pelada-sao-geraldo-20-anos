@@ -547,11 +547,11 @@ function renderPainel(id) {
                 <button id="editExcluir" style="background:#f44336;color:#fff;border:none;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;">🗑️ Excluir</button>
             </div>
         </div>`;
-       const nivelEl = document.getElementById('editNivel');
+        const nivelEl = document.getElementById('editNivel');
 const nivelValEl = document.getElementById('editNivelVal');
 if (nivelEl && nivelValEl) {
     nivelEl.addEventListener('input', e => nivelValEl.textContent = `${e.target.value}⭐`);
-} 
+}
 
     // IMC ao vivo
     const pesoEl = document.getElementById('editPeso');
@@ -607,8 +607,9 @@ if (nivelEl && nivelValEl) {
     console.log('✅ painel renderizado');
 }
 
-// Barra de novo atleta
-if (selectAtletaGestao && !document.getElementById('gAdd')) {// Barra de NOVO atleta (agora com peso/altura/IMC)
+
+// Barra de NOVO atleta 
+
 if (selectAtletaGestao && !document.getElementById('gAdd')) {
     const barra = document.createElement('div');
     barra.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;align-items:center;';
@@ -618,16 +619,20 @@ if (selectAtletaGestao && !document.getElementById('gAdd')) {
             ${POSICOES.map(p=>`<option>${p}</option>`).join('')}</select>
         <select id="gPe" style="flex:1;min-width:100px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
             ${PES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+        <div style="flex:1;min-width:180px;">
+            <label style="font-size:0.85em;color:var(--texto);">Nível: <span id="gNivelVal">0⭐</span></label>
+            <input type="range" id="gNivel" min="0" max="10" value="0" style="width:100%;">
+        </div>
         <input id="gPeso" type="number" min="0" step="0.1" placeholder="Peso (kg)" style="flex:1;min-width:90px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
         <input id="gAltura" type="number" min="0" step="1" placeholder="Altura (cm)" style="flex:1;min-width:90px;padding:10px;border-radius:8px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--texto);">
         <span id="gIMC" style="color:#888;font-weight:bold;min-width:130px;">IMC: —</span>
         <button id="gAdd" style="background:var(--destaque);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-weight:bold;cursor:pointer;white-space:nowrap;">➕ Adicionar</button>`;
     selectAtletaGestao.parentNode.appendChild(barra);
-
-    // ✅ IMC ao vivo já na criação
     const gp = document.getElementById('gPeso');
     const ga = document.getElementById('gAltura');
     const gi = document.getElementById('gIMC');
+    const gNivel = document.getElementById('gNivel');
+    const gNivelVal = document.getElementById('gNivelVal');
     function atualizaIMCCriacao(){
         const imc = calcIMC(parseFloat(gp.value), parseFloat(ga.value));
         const info = imcInfo(imc);
@@ -636,33 +641,20 @@ if (selectAtletaGestao && !document.getElementById('gAdd')) {
     }
     gp.addEventListener('input', atualizaIMCCriacao);
     ga.addEventListener('input', atualizaIMCCriacao);
-
+    gNivel.addEventListener('input', e => gNivelVal.textContent = `${e.target.value}⭐`);
     document.getElementById('gAdd').addEventListener('click', () => {
         const nome = document.getElementById('gNome').value.trim();
         if (!nome) { alert('⚠️ Digite o nome!'); return; }
         const peso = parseFloat(gp.value) || 0;
         const altura = parseFloat(ga.value) || 0;
-        Storage.addAtleta({
-            nome, posicao: document.getElementById('gPos').value,
-            pe: document.getElementById('gPe').value,
-            nivel:0, gols:0, assistencias:0, partidas:0,
-            peso, altura, imc: calcIMC(peso, altura),
-            inscrito:false, pagamentoStatus:'pendente'
-        });
-        document.getElementById('gNome').value=''; gp.value=''; ga.value='';
-        gi.textContent='IMC: —'; gi.style.color='#888';
+        const nivel = parseInt(gNivel.value) || 0;
+        Storage.addAtleta({ nome, posicao: document.getElementById('gPos').value,
+            pe: document.getElementById('gPe').value, nivel, gols:0, assistencias:0, partidas:0,
+            peso, altura, imc: calcIMC(peso, altura), inscrito:false, pagamentoStatus:'pendente' });
+        document.getElementById('gNome').value=''; gp.value=''; ga.value=''; gNivel.value='0';
+        gNivelVal.textContent='0⭐'; gi.textContent='IMC: —'; gi.style.color='#888';
         alert('✅ Atleta cadastrado!');
         preencherSelectAtletas();
-    });
-}
-
-// Change do select
-if (selectAtletaGestao) {
-    selectAtletaGestao.addEventListener('change', (e) => {
-        const id = e.target.value;
-        console.log('🔄 select mudou, id:', id);
-        if (!id) { painelGestao.innerHTML=''; painelGestao.style.display='none'; atletaSelecionado=null; return; }
-        renderPainel(id);
     });
 }
 
@@ -685,7 +677,7 @@ if (selectAtletaGestao) {
             const valor = parseFloat(document.getElementById('configValorPix').value) || 20;
             if (!chave) { alert('⚠️ Informe a chave PIX!'); return; }
             Storage.configurarPix(chave, valor);
-            alert(`✅ PIX configurado!\nChave: ${chave}\nValor: R$ ${valor.toFixed(2)}`);
+            alert(`PIX configurado!\nChave: ${chave}\nValor: R$ ${valor.toFixed(2)}`);
         });
     }
 

@@ -1,7 +1,7 @@
 # ⚽ PSG — Pelada São Geraldo
 
 > **Sistema Web de Organização, Sorteio e Gestão de Equipes para Eventos Comunitários**
-> 
+>
 > 🏆 *Celebrando 20 anos da pelada do bairro São Geraldo*
 
 ---
@@ -17,17 +17,18 @@ O projeto nasceu como **Atividade Extensionista** do curso de Análise e Desenvo
 ## 🎯 Funcionalidades
 
 ### 👑 Para o Administrador (Presidente da Pelada)
-- ✅ Cadastro e gestão de atletas
-- ✅ Abertura e fechamento de listas de inscrição
+- ✅ Cadastro e gestão de atletas (CRUD: adicionar, editar, excluir, resetar stats)
+- ✅ Controle de peso, altura e IMC de cada atleta (cálculo automático)
+- ✅ Abertura e fechamento de listas de inscrição por rodada
 - ✅ Algoritmo de sorteio balanceado de equipes
-- ✅ Controle de pagamentos
+- ✅ Controle de pagamentos via PIX
 - ✅ Gestão de ranking e conquistas
 - ✅ Dashboard geral da rodada
 
 ### 🏃 Para o Atleta
 - ✅ Inscrição na rodada (quando liberada pelo admin)
 - ✅ Confirmação de pagamento
-- ✅ Visualização do status pessoal
+- ✅ Visualização do status pessoal (nível, gols, assistências, IMC)
 - ✅ Consulta ao ranking geral
 - ✅ Galeria de conquistas e prêmios
 - ✅ Histórico de partidas
@@ -39,10 +40,11 @@ O projeto nasceu como **Atividade Extensionista** do curso de Análise e Desenvo
 | Camada | Tecnologia |
 |--------|-----------|
 | **Frontend** | HTML5, CSS3, JavaScript (ES6+) |
-| **Persistência** | localStorage (Navegador) |
+| **Back-end / Banco** | Firebase (Firestore + Authentication) |
+| **Cache local** | localStorage (sincronizado em tempo real com Firestore) |
 | **Responsividade** | Media Queries (mobile-first) |
 | **Versionamento** | Git + GitHub |
-| **Hospedagem** | GitHub Pages / Vercel |
+| **Hospedagem** | GitHub Pages |
 
 ---
 
@@ -61,4 +63,4 @@ O projeto adota as cores do **Paris Saint-Germain** como homenagem ao nome "PSG"
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/dalmerson/psg-pelada-sao-geraldo.git
+   git clone https://github.com/dw-dev-cloud/pelada-sao-geraldo-20-anos.git

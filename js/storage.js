@@ -95,16 +95,41 @@ function iniciarSync() {
 }
 
 // ========================================
-// 👤 USUÁRIO LOGADO
+// 👤 USUÁRIO LOGADO — VERSÃO BLINDADA
 // ========================================
-function getUsuarioLogado() { return cacheGet('psg-usuario-logado', null); }
-function setUsuarioLogado(u) {
-    cacheSet('psg-usuario-logado', u);
-    if (DB) DB.collection(COL.config).doc('usuario').set(u);
+function getUsuarioLogado() {
+    // 1. Tenta localStorage direto (mais confiável)
+    try {
+        const raw = localStorage.getItem('psg-usuario-logado');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.nome) return parsed;
+        }
+    } catch (e) {
+        console.warn('⚠️ Sessão corrompida, limpando...', e);
+        localStorage.removeItem('psg-usuario-logado');
+    }
+    // 2. Fallback pro cache
+    return cacheGet('psg-usuario-logado', null);
 }
+
+function setUsuarioLogado(u) {
+    // Salva em DOIS lugares pra redundância
+    localStorage.setItem('psg-usuario-logado', JSON.stringify(u));
+    cacheSet('psg-usuario-logado', u);
+    // Firestore como backup (não bloqueia se falhar)
+    if (DB) {
+        DB.collection(COL.config).doc('usuario').set(u).catch(e => 
+            console.warn('⚠️ Firestore falhou ao salvar sessão:', e)
+        );
+    }
+}
+
 function logout() {
     localStorage.removeItem('psg-usuario-logado');
-    if (DB) DB.collection(COL.config).doc('usuario').delete().catch(() => {});
+    if (DB) {
+        DB.collection(COL.config).doc('usuario').delete().catch(() => {});
+    }
 }
 
 // ========================================
