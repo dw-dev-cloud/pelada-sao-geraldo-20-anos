@@ -141,6 +141,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const meuStatus = document.getElementById('meuStatus');
     if (meuStatus) {
         const inicial = meuAtleta.nome.charAt(0).toUpperCase();
+        const peTxt = meuAtleta.pe==='D'?'Pé Direito':meuAtleta.pe==='E'?'Pé Esquerdo':meuAtleta.pe==='A'?'Ambidestro':(meuAtleta.pe||'—');
+        const imcVal = meuAtleta.imc || (meuAtleta.peso && meuAtleta.altura ? Math.round((meuAtleta.peso/Math.pow(meuAtleta.altura/100,2))*10)/10 : 0);
+        const imcTxt = !imcVal ? '—' : imcVal<18.5?`${imcVal} (Abaixo)` : imcVal<=24.9?`${imcVal} (Normal)` : imcVal<=29.9?`${imcVal} (Sobrepeso)` : `${imcVal} (Obeso)`;
         const fotoHTML = meuAtleta.foto
             ? `<img src="${meuAtleta.foto}" alt="${meuAtleta.nome}" class="foto-perfil">`
             : `<div class="foto-perfil-placeholder">${inicial}</div>`;
@@ -184,8 +187,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="info-atleta">
                 <p><strong>👤 Nome:</strong> ${meuAtleta.nome}</p>
                 <p><strong>⚽ Posição:</strong> ${meuAtleta.posicao}</p>
-                <p><strong>🦶 Pé:</strong> ${meuAtleta.pe}</p>
-                <p><strong>🎂 Idade:</strong> ${meuAtleta.idade} anos</p>
+                <p><strong>🦶 Pé:</strong> ${peTxt}</p>
+                <p><strong>🎂 Idade:</strong> ${meuAtleta.idade||'—'} anos</p>
+                <p><strong>⚖️ Peso:</strong> <input id="meuPeso" type="number" min="0" step="0.1" value="${meuAtleta.peso||''}" placeholder="kg" style="width:70px;padding:4px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--texto);"> kg</p>
+                <p><strong>📏 Altura:</strong> <input id="meuAltura" type="number" min="0" step="1" value="${meuAtleta.altura||''}" placeholder="cm" style="width:70px;padding:4px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--texto);"> cm</p>
+                <p><strong>🩺 IMC:</strong> <span id="meuIMC">${imcTxt}</span></p>
+                <button id="btnSalvarMeusDados" style="background:var(--destaque);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:8px;">💾 Salvar meus dados</button>
                 <p><strong>📋 Rodada atual:</strong> ${meuAtleta.inscrito ? '✅ Inscrito' : '❌ Não inscrito'}</p>
                 <p><strong>💰 Pagamento:</strong> ${meuAtleta.pagamentoStatus === 'confirmado' ? '✅ Confirmado' : meuAtleta.pagamentoStatus === 'aguardando' ? '⏳ Aguardando' : '❌ Pendente'}</p>
                 <p><strong>📅 Cadastrado em:</strong> ${meuAtleta.dataCadastro}</p>
@@ -252,6 +259,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `<div class="equipe"><h3>${tl}</h3>${p.tituloPersonalizado?`<p style="color:var(--destaque);font-weight:bold;">"${p.tituloPersonalizado}"</p>`:''}${p.descricao?`<p>${p.descricao}</p>`:''}<p>📅 ${p.data}</p></div>`;
             }).join('');
     }
+    const btnSalvarMeus = document.getElementById('btnSalvarMeusDados');
+if (btnSalvarMeus) {
+    const mp = document.getElementById('meuPeso');
+    const ma = document.getElementById('meuAltura');
+    const mi = document.getElementById('meuIMC');
+    function recalcIMC(){
+        const p=parseFloat(mp.value)||0, a=parseFloat(ma.value)||0;
+        const imc=(p&&a)?Math.round((p/Math.pow(a/100,2))*10)/10:0;
+        mi.textContent = !imc?'—':imc<18.5?`${imc} (Abaixo)`:imc<=24.9?`${imc} (Normal)`:imc<=29.9?`${imc} (Sobrepeso)`:`${imc} (Obeso)`;
+    }
+    mp.addEventListener('input', recalcIMC);
+    ma.addEventListener('input', recalcIMC);
+    btnSalvarMeus.addEventListener('click', () => {
+        const p=parseFloat(mp.value)||0, a=parseFloat(ma.value)||0;
+        const imc=(p&&a)?Math.round((p/Math.pow(a/100,2))*10)/10:0;
+        Storage.atualizarAtleta(usuario.id, { peso:p, altura:a, imc });
+        meuAtleta.peso=p; meuAtleta.altura=a; meuAtleta.imc=imc;
+        alert('✅ Seus dados foram salvos!');
+    });
+}
 
     atualizarInscricao();
 });
